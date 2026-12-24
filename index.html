@@ -148,10 +148,20 @@
     .cat-top {
       display: flex;
       align-items: center;
+      justify-content: space-between;
     }
 
     .cat-icon {
       font-size: 24px;
+    }
+
+    .cat-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 8px;
     }
 
     .cat-name {
@@ -513,6 +523,7 @@
   </div>
 
 <script>
+  const APP_BUILD_VERSION = "v7_clean_cache";
   const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4l4XW/pub?gid=2096435079&single=true&output=csv";
 
   const tg = window.Telegram?.WebApp;
@@ -523,6 +534,15 @@
 
   function haptic(type = 'light') {
     try { tg?.HapticFeedback?.impactOccurred(type); } catch(e) {}
+  }
+
+  // При обновлении версии принудительно сбрасываем старый кэш каталога и кривой ссылки на iPhone
+  if (localStorage.getItem('sv_build_ver') !== APP_BUILD_VERSION) {
+    localStorage.removeItem('sv_catalog');
+    let oldSet = JSON.parse(localStorage.getItem('sv_settings') || '{}');
+    oldSet.csvUrl = DEFAULT_CSV_URL;
+    localStorage.setItem('sv_settings', JSON.stringify(oldSet));
+    localStorage.setItem('sv_build_ver', APP_BUILD_VERSION);
   }
 
   const CATEGORIES = [
@@ -546,9 +566,6 @@
   ];
 
   let savedSettings = JSON.parse(localStorage.getItem('sv_settings') || '{}');
-  if (!savedSettings.csvUrl || savedSettings.csvUrl.includes('/pubhtml') || savedSettings.csvUrl.includes('3lH5')) {
-    savedSettings.csvUrl = DEFAULT_CSV_URL;
-  }
 
   let state = {
     tab: 'catalog',
@@ -584,24 +601,41 @@
   }
 
   async function syncCatalogFromCSV(manual = false) {
-    if (!state.settings.csvUrl) {
-      if (manual) alert('Сначала вставьте CSV-ссылку в поле выше.');
-      return;
-    }
+    const urlToFetch = state.settings.csvUrl || DEFAULT_CSV_URL;
     try {
-      const urlWithCacheBust = state.settings.csvUrl + (state.settings.csvUrl.includes('?') ? '&_t=' : '?_t=') + Date.now();
-      const res = await fetch(urlWithCacheBust);
+      const urlWithCacheBust = urlToFetch + (urlToFetch.includes('?') ? '&_t=' : '?_t=') + Date.now();
+      const res = await fetch(urlWithCacheBust, { cache: 'no-store' });
       const text = await res.text();
+
+      if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+        if (manual) alert('Google вернул HTML вместо CSV. Проверьте, что выбрана публикация в формате CSV.');
+        return;
+      }
+
       const rows = parseCSV(text);
       if (rows.length > 1) {
-        const parsed = rows.slice(1).filter(r => r[3] && r[3].trim()).map((r, idx) => ({
-          id: (r[0] || ('csv_' + idx)).trim(),
-          category: (r[1] || '').trim(),
-          subcategory: (r[2] || '').trim(),
-          name: (r[3] || '').trim(),
-          unit: (r[4] || 'шт').trim(),
-          iconUrl: (r[5] || '').trim()
-        }));
+        // Автоматически определяем колонки по первой строке (шапке)
+        const header = rows[0].map(h => normStr(h));
+        let colCat = header.findIndex(h => h === 'категория' || h.includes('категор'));
+        let colSub = header.findIndex(h => h.includes('подкатегор'));
+        let colName = header.findIndex(h => h.includes('наименован') || h.includes('товар') || h.includes('назван'));
+        let colUnit = header.findIndex(h => h.includes('ед') || h.includes('изм'));
+
+        if (colCat === -1) colCat = 1;
+        if (colSub === -1) colSub = 2;
+        if (colName === -1) colName = 3;
+        if (colUnit === -1) colUnit = 4;
+
+        const parsed = rows.slice(1)
+          .filter(r => (r[colName] && r[colName].trim()) || (r[colSub] && r[colSub].trim()))
+          .map((r, idx) => ({
+            id: (r[0] || ('csv_' + idx)).trim(),
+            category: (r[colCat] || '').trim(),
+            subcategory: (r[colSub] || '').trim(),
+            name: (r[colName] || r[colSub] || '').trim(),
+            unit: (r[colUnit] || 'шт').trim()
+          }));
+
         state.catalogItems = parsed;
         saveState();
         if (manual) alert(`Синхронизировано позиций из таблицы: ${parsed.length}`);
@@ -613,7 +647,7 @@
         }
       }
     } catch (err) {
-      if (manual) alert('Ошибка загрузки CSV. Проверьте, что лист «Каталог» опубликован в формате CSV.');
+      if (manual) alert('Ошибка сети при загрузке CSV из Google Таблицы.');
     }
   }
 
@@ -696,11 +730,11 @@
   function matchesCategory(itemCategory, cat) {
     const itemCatNorm = normStr(itemCategory);
     const catNameNorm = normStr(cat.name);
-    const catNumMatch = itemCatNorm.match(/^(\d+)\./);
+    const catNumMatch = itemCatNorm.match(/^(\d+)[\.\s\-]/);
     if (catNumMatch) {
       return parseInt(catNumMatch[1], 10) === cat.id;
     }
-    const cleanItemCat = itemCatNorm.replace(/^\d+\.\s*/, '');
+    const cleanItemCat = itemCatNorm.replace(/^\d+[\.\s\-]*/, '');
     return cleanItemCat === catNameNorm || itemCatNorm.includes(catNameNorm.slice(0, 7));
   }
 
@@ -775,7 +809,7 @@
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         ${cat ? `<button class="btn btn-secondary" onclick="backToCategories()">← Категории</button>` : ''}
         <input type="search" id="catalogSearchInput" class="search-box" style="margin:0; flex:1;"
-          placeholder="${cat ? '🔍 Поиск внутри категории...' : '🔍 Поиск материала или техники...'}"
+          placeholder="${cat ? '🔍 Поиск внутри категории...' : '🔍 Поиск по всем ' + state.catalogItems.length + ' товарам...'}"
           value="${escapeHtmlText(state.searchQuery)}" oninput="onSearchInput(this.value)" />
       </div>
 
@@ -811,17 +845,22 @@
       area.innerHTML = `
         <div class="section-title" style="margin-top:4px;">
           <span>Строительный каталог</span>
+          <span class="pill">База: ${state.catalogItems.length}</span>
         </div>
         <div class="cat-grid">
-          ${CATEGORIES.map(c => `
-            <div class="cat-card" onclick="openCategory(${c.id})">
-              <div class="cat-top">
-                <span class="cat-icon">${c.icon}</span>
+          ${CATEGORIES.map(c => {
+            const cnt = state.catalogItems.filter(item => matchesCategory(item.category, c)).length;
+            return `
+              <div class="cat-card" onclick="openCategory(${c.id})">
+                <div class="cat-top">
+                  <span class="cat-icon">${c.icon}</span>
+                  ${cnt > 0 ? `<span class="cat-count">${cnt}</span>` : ''}
+                </div>
+                <div class="cat-name">${c.name}</div>
+                ${c.smartLabel ? `<div class="cat-badge-smart">⚙️ ${c.smartLabel}</div>` : ''}
               </div>
-              <div class="cat-name">${c.name}</div>
-              ${c.smartLabel ? `<div class="cat-badge-smart">⚙️ ${c.smartLabel}</div>` : ''}
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       `;
     } else {
