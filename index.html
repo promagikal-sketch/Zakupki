@@ -606,8 +606,8 @@
         saveState();
         if (manual) alert(`Синхронизировано позиций из таблицы: ${parsed.length}`);
         if (state.tab === 'catalog') {
-          if (state.selectedCategory || state.searchQuery) updateCatalogResults();
-          else render();
+          if (state.selectedCategory || state.searchQuery) render();
+          else updateCatalogResults();
         } else if (state.tab === 'settings') {
           render();
         }
@@ -693,6 +693,17 @@
     else if (state.tab === 'settings') renderSettings(root);
   }
 
+  function matchesCategory(itemCategory, cat) {
+    const itemCatNorm = normStr(itemCategory);
+    const catNameNorm = normStr(cat.name);
+    const catNumMatch = itemCatNorm.match(/^(\d+)\./);
+    if (catNumMatch) {
+      return parseInt(catNumMatch[1], 10) === cat.id;
+    }
+    const cleanItemCat = itemCatNorm.replace(/^\d+\.\s*/, '');
+    return cleanItemCat === catNameNorm || itemCatNorm.includes(catNameNorm.slice(0, 7));
+  }
+
   function getFilteredItems() {
     const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
     const q = normStr(state.searchQuery);
@@ -703,18 +714,7 @@
       const itemNameNorm = normStr(item.name);
 
       const matchQuery = !q || itemNameNorm.includes(q) || itemSubNorm.includes(q) || itemCatNorm.includes(q);
-
-      let matchCat = true;
-      if (cat) {
-        const catNameNorm = normStr(cat.name);
-        const catNumMatch = itemCatNorm.match(/^(\d+)\./);
-        if (catNumMatch) {
-          matchCat = parseInt(catNumMatch[1], 10) === cat.id;
-        } else {
-          const cleanItemCat = itemCatNorm.replace(/^\d+\.\s*/, '');
-          matchCat = cleanItemCat === catNameNorm || itemCatNorm.includes(catNameNorm.slice(0, 7));
-        }
-      }
+      const matchCat = !cat || matchesCategory(item.category, cat);
 
       let matchSub = true;
       if (cat && state.selectedSubcategory && state.selectedSubcategory !== 'Все') {
@@ -757,19 +757,14 @@
 
     let subcatsHTML = '';
     if (cat) {
-      const catItems = state.catalogItems.filter(item => {
-        const itemCatNorm = normStr(item.category);
-        const catNumMatch = itemCatNorm.match(/^(\d+)\./);
-        if (catNumMatch) return parseInt(catNumMatch[1], 10) === cat.id;
-        return itemCatNorm.includes(normStr(cat.name).slice(0, 7));
-      });
+      const catItems = state.catalogItems.filter(item => matchesCategory(item.category, cat));
       const subcats = ['Все', ...new Set(catItems.map(i => i.subcategory).filter(Boolean))];
       if (subcats.length > 1) {
         subcatsHTML = `
           <div class="subcat-bar">
             ${subcats.map(sc => `
               <button class="subcat-chip ${state.selectedSubcategory === sc ? 'active' : ''}"
-                onclick="selectSubcategory('${sc.replace(/'/g, "\'")}')">${escapeHtmlText(sc)}</button>
+                onclick="selectSubcategory('${sc.replace(/'/g, "\\'")}')">${escapeHtmlText(sc)}</button>
             `).join('')}
           </div>
         `;
