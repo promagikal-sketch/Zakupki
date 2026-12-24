@@ -301,7 +301,7 @@
       border: none;
       background: transparent;
       color: var(--text);
-      opacity: 0.72;
+      opacity: 0.78;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -502,17 +502,18 @@
   </div>
 
 <script>
-  const tg = window.Telegram?.WebApp;
+  const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
     tg.ready();
     tg.expand();
   }
 
-  function haptic(type = 'light') {
-    try { tg?.HapticFeedback?.impactOccurred(type); } catch(e) {}
+  function haptic(type) {
+    try {
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light');
+    } catch (e) {}
   }
 
-  // Ссылка на CSV-лист Каталог по умолчанию
   const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4I4XW/pub?gid=2096435079&single=true&output=csv';
 
   const CATEGORIES = [
@@ -535,7 +536,8 @@
     { id: 17, name: 'Спецтехника и вывоз мусора', icon: '🚜', smartType: 'machinery', smartLabel: 'Заказ техники/рейса' }
   ];
 
-  const savedSettings = JSON.parse(localStorage.getItem('sv_settings') || '{}');
+  let savedSettings = {};
+  try { savedSettings = JSON.parse(localStorage.getItem('sv_settings') || '{}'); } catch (e) {}
   if (!savedSettings.csvUrl) savedSettings.csvUrl = DEFAULT_CSV_URL;
   if (savedSettings.webhookUrl === undefined) savedSettings.webhookUrl = '';
 
@@ -568,7 +570,7 @@
     updateCartBadge();
   }
 
-  async function syncCatalogFromCSV(manual = false) {
+  async function syncCatalogFromCSV(manual) {
     const url = state.settings.csvUrl || DEFAULT_CSV_URL;
     if (!url) return;
     try {
@@ -585,7 +587,7 @@
         }));
         state.catalogItems = parsed;
         saveState();
-        if (manual) alert(`Синхронизировано позиций из таблицы: ${parsed.length}`);
+        if (manual) alert('Синхронизировано позиций из таблицы: ' + parsed.length);
         if (state.tab === 'catalog' || state.tab === 'settings') render();
       }
     } catch (err) {
@@ -597,20 +599,17 @@
     const arr = [];
     let quote = false;
     let row = 0, col = 0;
-    const firstLine = str.split(/?
-/)[0] || '';
+    const firstLine = str.split(/\r?\n/)[0] || '';
     const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
     for (let c = 0; c < str.length; c++) {
-      let cc = str[c], nc = str[c+1];
+      let cc = str[c], nc = str[c + 1];
       arr[row] = arr[row] || [];
       arr[row][col] = arr[row][col] || '';
       if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
       if (cc === '"') { quote = !quote; continue; }
       if (cc === sep && !quote) { ++col; continue; }
-      if (cc === '' && nc === '
-' && !quote) { ++row; col = 0; ++c; continue; }
-      if (cc === '
-' && !quote) { ++row; col = 0; continue; }
+      if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
+      if (cc === '\n' && !quote) { ++row; col = 0; continue; }
       arr[row][col] += cc;
     }
     return arr;
@@ -620,7 +619,7 @@
     const sel = document.getElementById('activeObjectSelect');
     const activeObjs = state.objects.filter(o => o.status === 'active');
     if (activeObjs.length === 0) {
-      sel.innerHTML = `<option value="">Нет активных объектов (+)</option>`;
+      sel.innerHTML = '<option value="">Нет активных объектов (+)</option>';
       return;
     }
     if (!activeObjs.some(o => o.id === state.activeObjectId)) {
@@ -674,9 +673,9 @@
     const itemCat = norm(itemCatRaw);
     const catName = norm(catObj.name);
     const firstWord = catName.split(/[\s,]+/)[0];
-    const numPrefix = new RegExp('(^|\D)' + catObj.id + '[\.\s\-\)]');
+    const numPrefix = new RegExp('(^|\\D)' + catObj.id + '[\\.\\s\\-\\)]');
     return itemCat.includes(catName) ||
-           catName.includes(itemCat) && itemCat.length > 3 ||
+           (catName.includes(itemCat) && itemCat.length > 3) ||
            (firstWord.length >= 4 && itemCat.includes(firstWord)) ||
            numPrefix.test(itemCat);
   }
@@ -705,9 +704,9 @@
             <div class="item-info">
               <div style="font-size:11px; color:var(--accent); font-weight:600; margin-bottom:2px;">${item.category}</div>
               <div class="item-title">${item.name}</div>
-              <div class="item-meta">Ед. изм: ${item.unit} ${item.price ? `• ~${item.price} грн` : ''}</div>
+              <div class="item-meta">Ед. изм: ${item.unit} ${item.price ? '• ~' + item.price + ' грн' : ''}</div>
             </div>
-            <button class="btn" onclick="quickAddItem('${escapeHtml(item.name)}', '${escapeHtml(item.unit)}', '${escapeHtml(item.category)}')">+ В корзину</button>
+            <button class="btn" onclick="quickAddById('${item.id}')">+ В корзину</button>
           </div>
         `).join('')}
       `;
@@ -715,7 +714,7 @@
     return `
       <div class="empty-state">
         ${state.catalogItems.length === 0
-          ? 'Загружаем прайс из таблицы... Если список не появился, проверьте интернет или нажмите «Обновить прайс» в ⚙️.'
+          ? 'Загружаем прайс из таблицы... Если список не появился, нажмите «Обновить прайс» в ⚙️.'
           : hasCat
             ? 'В этой категории пока нет готовых строк в прайсе — соберите позицию через кнопку конфигуратора выше.'
             : 'Ничего не найдено. Попробуйте другое слово или выберите категорию.'}
@@ -835,10 +834,21 @@
     }
   }
 
-  function openConfigurator(catId, presetName = '') {
+  function quickAddById(itemId) {
+    const item = state.catalogItems.find(i => i.id === itemId);
+    if (!item) return;
+    addToCart({
+      category: item.category,
+      name: item.name,
+      qty: 1,
+      unit: item.unit
+    });
+  }
+
+  function openConfigurator(catId, presetName) {
     haptic('medium');
     const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
-    document.getElementById('configModalTitle').textContent = `${cat.icon} ${cat.name}`;
+    document.getElementById('configModalTitle').textContent = cat.icon + ' ' + cat.name;
     const body = document.getElementById('configModalBody');
 
     let specificFields = '';
@@ -1011,7 +1021,7 @@
       specificFields = `
         <div class="form-group">
           <label class="form-label">Наименование материала / инструмента *</label>
-          <input type="text" id="cfg_model" class="form-control" value="${escapeAttr(presetName)}" placeholder="Например: Штукатурка машинная Krumix или Саморез 3.5х35" />
+          <input type="text" id="cfg_model" class="form-control" value="${escapeAttr(presetName || '')}" placeholder="Например: Штукатурка машинная Krumix или Саморез 3.5х35" />
         </div>
       `;
     }
@@ -1057,10 +1067,10 @@
 
   function submitConfigurator(catId) {
     const cat = CATEGORIES.find(c => c.id === catId);
-    const model = document.getElementById('cfg_model')?.value.trim();
-    const qty = parseFloat(document.getElementById('cfg_qty')?.value);
-    const unit = document.getElementById('cfg_unit')?.value;
-    const note = document.getElementById('cfg_note')?.value.trim();
+    const model = document.getElementById('cfg_model') ? document.getElementById('cfg_model').value.trim() : '';
+    const qty = parseFloat(document.getElementById('cfg_qty') ? document.getElementById('cfg_qty').value : '0');
+    const unit = document.getElementById('cfg_unit') ? document.getElementById('cfg_unit').value : 'шт';
+    const note = document.getElementById('cfg_note') ? document.getElementById('cfg_note').value.trim() : '';
 
     if (!model || !qty || qty <= 0) {
       alert('Укажите наименование и корректное количество.');
@@ -1068,28 +1078,27 @@
     }
 
     const extras = ['cfg_thick', 'cfg_ral', 'cfg_len', 'cfg_size', 'cfg_cut', 'cfg_p', 'cfg_delivery', 'cfg_opts', 'cfg_spec', 'cfg_time']
-      .map(id => document.getElementById(id)?.value.trim())
+      .map(id => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      })
       .filter(Boolean);
 
     let fullName = model;
-    if (extras.length > 0) fullName += ` (${extras.join(', ')})`;
-    if (note) fullName += ` [${note}]`;
+    if (extras.length > 0) fullName += ' (' + extras.join(', ') + ')';
+    if (note) fullName += ' [' + note + ']';
 
     addToCart({
-      category: `${cat.id}. ${cat.name}`,
+      category: cat.id + '. ' + cat.name,
       name: fullName,
-      qty,
-      unit
+      qty: qty,
+      unit: unit
     });
 
     closeModal('configModal');
   }
 
-  function quickAddItem(name, unit, category) {
-    addToCart({ category, name, qty: 1, unit });
-  }
-
-  function addToCart({ category, name, qty, unit }) {
+  function addToCart(entry) {
     if (!state.activeObjectId) {
       alert('Сначала создайте или выберите активный объект сверху.');
       return;
@@ -1098,14 +1107,16 @@
     state.cart.push({
       id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       objectId: state.activeObjectId,
-      category,
-      name,
-      qty,
-      unit
+      category: entry.category,
+      name: entry.name,
+      qty: entry.qty,
+      unit: entry.unit
     });
     saveState();
-    if (tg?.showPopup) {
-      tg.showPopup({ title: 'Добавлено', message: `${name} — ${qty} ${unit}`, buttons: [{ type: 'ok' }] });
+    if (tg && tg.showPopup) {
+      try {
+        tg.showPopup({ title: 'Добавлено', message: entry.name + ' — ' + entry.qty + ' ' + entry.unit, buttons: [{ type: 'ok' }] });
+      } catch (e) {}
     }
   }
 
@@ -1174,9 +1185,10 @@
     const items = state.cart.filter(i => i.objectId === state.activeObjectId);
     if (!obj || items.length === 0) return;
 
-    const comment = document.getElementById('orderComment')?.value.trim() || '';
-    const user = tg?.initDataUnsafe?.user;
-    const sender = user ? `${user.first_name || ''} ${user.last_name || ''} (@${user.username || user.id})`.trim() : 'Пользователь Mini App';
+    const commentEl = document.getElementById('orderComment');
+    const comment = commentEl ? commentEl.value.trim() : '';
+    const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+    const sender = user ? ((user.first_name || '') + ' ' + (user.last_name || '') + ' (@' + (user.username || user.id) + ')').trim() : 'Пользователь Mini App';
 
     const orderPayload = {
       orderId: 'ORD-' + Date.now().toString().slice(-6),
@@ -1184,14 +1196,14 @@
       objectName: obj.name,
       objectAddress: obj.address,
       foreman: obj.foreman || sender,
-      sender,
-      comment,
+      sender: sender,
+      comment: comment,
       items: items.map(i => ({
         category: i.category,
         name: i.name,
         qty: i.qty,
         unit: i.unit,
-        combined: `${i.name} — ${i.qty} ${i.unit}`
+        combined: i.name + ' — ' + i.qty + ' ' + i.unit
       }))
     };
 
@@ -1215,7 +1227,7 @@
     state.cart = state.cart.filter(i => i.objectId !== state.activeObjectId);
     saveState();
     haptic('heavy');
-    alert(`✅ Заявка ${orderPayload.orderId} сформирована (${orderPayload.items.length} поз.)!`);
+    alert('✅ Заявка ' + orderPayload.orderId + ' сформирована (' + orderPayload.items.length + ' поз.)!');
     switchTab('orders');
   }
 
@@ -1232,7 +1244,7 @@
             <div class="obj-title">${o.name}</div>
             ${o.id === state.activeObjectId ? '<span class="pill">Выбран</span>' : ''}
           </div>
-          <div class="obj-addr">📍 ${o.address} ${o.foreman ? `<br>👷 ${o.foreman}` : ''}</div>
+          <div class="obj-addr">📍 ${o.address} ${o.foreman ? '<br>👷 ' + o.foreman : ''}</div>
           <div class="obj-actions">
             ${o.id !== state.activeObjectId ? `<button class="btn" onclick="changeActiveObject('${o.id}')">Сделать активным</button>` : ''}
             <button class="btn btn-secondary" onclick="archiveObject('${o.id}')">В архив</button>
@@ -1260,9 +1272,9 @@
     }
     const newObj = {
       id: 'obj_' + Date.now(),
-      name,
-      address,
-      foreman,
+      name: name,
+      address: address,
+      foreman: foreman,
       status: 'active'
     };
     state.objects.unshift(newObj);
@@ -1296,7 +1308,7 @@
           </div>
           <div class="obj-addr">🕒 ${ord.createdAt} • 📍 ${ord.objectAddress}</div>
           <div style="font-size:13px; line-height:1.45; margin-bottom:8px;">
-            ${ord.items.map(i => `• ${i.combined}`).join('<br>')}
+            ${ord.items.map(i => '• ' + i.combined).join('<br>')}
           </div>
           ${ord.comment ? `<div style="font-size:12px; color:var(--hint);">💬 ${ord.comment}</div>` : ''}
         </div>
@@ -1372,12 +1384,8 @@
     document.getElementById(id).classList.remove('open');
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/\/g, '\\').replace(/'/g, "\'").replace(/"/g, '&quot;');
-  }
-
   function escapeAttr(str) {
-    return String(str || '').replace(/"/g, '&quot;');
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
   renderTopBar();
