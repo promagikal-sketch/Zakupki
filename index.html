@@ -7,14 +7,12 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #141414);
-      --card: var(--tg-theme-secondary-bg-color, #212121);
-      --text: var(--tg-theme-text-color, #f5f5f5);
-      --hint: var(--tg-theme-hint-color, #9aa0a6);
+      --bg: var(--tg-theme-bg-color, #f4f5f7);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #1a1d20);
+      --hint: var(--tg-theme-hint-color, #8e969f);
       --accent: #f57c00;
-      --accent-dark: #e65100;
       --accent-soft: rgba(245, 124, 0, 0.14);
-      --success: #2e7d32;
       --border: rgba(140, 140, 140, 0.22);
       --radius: 14px;
     }
@@ -30,10 +28,9 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(88px + env(safe-area-inset-bottom, 16px));
+      padding-bottom: 96px;
     }
 
-    /* Шапка выбора объекта */
     .top-bar {
       position: sticky;
       top: 0;
@@ -44,17 +41,17 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
 
     .brand-badge {
       background: var(--accent);
       color: #fff;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 13px;
       padding: 6px 9px;
       border-radius: 9px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       flex-shrink: 0;
     }
 
@@ -99,7 +96,6 @@
       flex-shrink: 0;
     }
 
-    /* Контейнер экранов */
     .container {
       padding: 14px;
       max-width: 600px;
@@ -115,7 +111,6 @@
       justify-content: space-between;
     }
 
-    /* Поиск */
     .search-box {
       width: 100%;
       padding: 11px 14px;
@@ -128,7 +123,6 @@
       outline: none;
     }
 
-    /* Сетка 17 категорий */
     .cat-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -154,20 +148,10 @@
     .cat-top {
       display: flex;
       align-items: center;
-      justify-content: space-between;
     }
 
     .cat-icon {
       font-size: 24px;
-    }
-
-    .cat-num {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--hint);
-      background: var(--bg);
-      padding: 2px 7px;
-      border-radius: 6px;
     }
 
     .cat-name {
@@ -182,7 +166,34 @@
       font-weight: 600;
     }
 
-    /* Карточки товаров */
+    .subcat-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .subcat-bar::-webkit-scrollbar { display: none; }
+
+    .subcat-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .subcat-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .item-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -198,6 +209,13 @@
     .item-info {
       flex: 1;
       min-width: 0;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 2px;
     }
 
     .item-title {
@@ -243,7 +261,6 @@
       border-radius: 12px;
     }
 
-    /* Карточки объектов */
     .obj-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -281,7 +298,6 @@
       flex-wrap: wrap;
     }
 
-    /* Нижняя навигация — повышенный контраст + отступ под iPhone Home Indicator */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -291,9 +307,9 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px calc(18px + env(safe-area-inset-bottom, 12px));
+      padding: 8px 4px calc(env(safe-area-inset-bottom, 12px) + 12px);
       z-index: 60;
-      box-shadow: 0 -4px 16px rgba(0,0,0,0.22);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
     }
 
     .nav-item {
@@ -301,13 +317,13 @@
       border: none;
       background: transparent;
       color: var(--text);
-      opacity: 0.78;
+      opacity: 0.68;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       position: relative;
       padding: 2px 0;
@@ -316,6 +332,7 @@
     .nav-item.active {
       color: var(--accent);
       opacity: 1;
+      font-weight: 800;
     }
 
     .nav-icon {
@@ -335,11 +352,10 @@
       border-radius: 10px;
     }
 
-    /* Модальное окно */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0,0,0,0.55);
       z-index: 100;
       display: none;
       align-items: flex-end;
@@ -355,7 +371,7 @@
       width: 100%;
       max-width: 600px;
       border-radius: 20px 20px 0 0;
-      padding: 18px 16px calc(28px + env(safe-area-inset-bottom, 12px));
+      padding: 18px 16px 32px;
       max-height: 88vh;
       overflow-y: auto;
       animation: slideUp 0.2s ease-out;
@@ -409,10 +425,10 @@
 
     .empty-state {
       text-align: center;
-      padding: 32px 16px;
+      padding: 28px 16px;
       color: var(--hint);
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .pill {
@@ -428,7 +444,6 @@
 </head>
 <body>
 
-  <!-- Верхняя панель выбора объекта -->
   <div class="top-bar">
     <div class="brand-badge">СНАБ</div>
     <div class="object-select-wrap">
@@ -439,10 +454,8 @@
     <button class="icon-btn" title="Настройки подключения" onclick="switchTab('settings')">⚙️</button>
   </div>
 
-  <!-- Основной контент -->
   <div class="container" id="appContent"></div>
 
-  <!-- Нижняя навигация -->
   <nav class="bottom-nav">
     <button class="nav-item active" data-tab="catalog" onclick="switchTab('catalog')">
       <span class="nav-icon">🧱</span>
@@ -467,7 +480,6 @@
     </button>
   </nav>
 
-  <!-- Модалка конфигуратора позиции -->
   <div class="modal-backdrop" id="configModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -478,7 +490,6 @@
     </div>
   </div>
 
-  <!-- Модалка создания объекта -->
   <div class="modal-backdrop" id="objectModal">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -502,19 +513,17 @@
   </div>
 
 <script>
-  const tg = window.Telegram && window.Telegram.WebApp;
+  const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4l4XW/pub?gid=2096435079&single=true&output=csv";
+
+  const tg = window.Telegram?.WebApp;
   if (tg) {
     tg.ready();
     tg.expand();
   }
 
-  function haptic(type) {
-    try {
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(type || 'light');
-    } catch (e) {}
+  function haptic(type = 'light') {
+    try { tg?.HapticFeedback?.impactOccurred(type); } catch(e) {}
   }
-
-  const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4I4XW/pub?gid=2096435079&single=true&output=csv';
 
   const CATEGORIES = [
     { id: 1, name: 'Общестрой и кладка', icon: '🧱', smartType: 'standard' },
@@ -536,16 +545,20 @@
     { id: 17, name: 'Спецтехника и вывоз мусора', icon: '🚜', smartType: 'machinery', smartLabel: 'Заказ техники/рейса' }
   ];
 
-  let savedSettings = {};
-  try { savedSettings = JSON.parse(localStorage.getItem('sv_settings') || '{}'); } catch (e) {}
-  if (!savedSettings.csvUrl) savedSettings.csvUrl = DEFAULT_CSV_URL;
-  if (savedSettings.webhookUrl === undefined) savedSettings.webhookUrl = '';
+  let savedSettings = JSON.parse(localStorage.getItem('sv_settings') || '{}');
+  if (!savedSettings.csvUrl || savedSettings.csvUrl.includes('/pubhtml') || savedSettings.csvUrl.includes('3lH5')) {
+    savedSettings.csvUrl = DEFAULT_CSV_URL;
+  }
 
   let state = {
     tab: 'catalog',
     selectedCategory: null,
+    selectedSubcategory: 'Все',
     searchQuery: '',
-    settings: savedSettings,
+    settings: {
+      csvUrl: savedSettings.csvUrl || DEFAULT_CSV_URL,
+      webhookUrl: savedSettings.webhookUrl || ''
+    },
     objects: JSON.parse(localStorage.getItem('sv_objects') || 'null') || [
       { id: 'obj_1', name: 'Объект №1 (Днепр)', address: 'г. Днепр, ул. Философская, 5', foreman: '', status: 'active' }
     ],
@@ -555,8 +568,8 @@
     catalogItems: JSON.parse(localStorage.getItem('sv_catalog') || '[]')
   };
 
-  function norm(str) {
-    return String(str || '').toLowerCase().replace(/ё/g, 'е').trim();
+  function normStr(s) {
+    return String(s || '').toLowerCase().replace(/ё/g, 'е').trim();
   }
 
   function saveState() {
@@ -570,39 +583,48 @@
     updateCartBadge();
   }
 
-  async function syncCatalogFromCSV(manual) {
-    const url = state.settings.csvUrl || DEFAULT_CSV_URL;
-    if (!url) return;
+  async function syncCatalogFromCSV(manual = false) {
+    if (!state.settings.csvUrl) {
+      if (manual) alert('Сначала вставьте CSV-ссылку в поле выше.');
+      return;
+    }
     try {
-      const res = await fetch(url);
+      const urlWithCacheBust = state.settings.csvUrl + (state.settings.csvUrl.includes('?') ? '&_t=' : '?_t=') + Date.now();
+      const res = await fetch(urlWithCacheBust);
       const text = await res.text();
       const rows = parseCSV(text);
       if (rows.length > 1) {
-        const parsed = rows.slice(1).filter(r => r[1] && r[1].trim()).map((r, idx) => ({
-          id: 'csv_' + idx,
-          category: (r[0] || '').trim(),
-          name: (r[1] || '').trim(),
-          unit: (r[2] || 'шт').trim(),
-          price: (r[3] || '').trim()
+        const parsed = rows.slice(1).filter(r => r[3] && r[3].trim()).map((r, idx) => ({
+          id: (r[0] || ('csv_' + idx)).trim(),
+          category: (r[1] || '').trim(),
+          subcategory: (r[2] || '').trim(),
+          name: (r[3] || '').trim(),
+          unit: (r[4] || 'шт').trim(),
+          iconUrl: (r[5] || '').trim()
         }));
         state.catalogItems = parsed;
         saveState();
-        if (manual) alert('Синхронизировано позиций из таблицы: ' + parsed.length);
-        if (state.tab === 'catalog' || state.tab === 'settings') render();
+        if (manual) alert(`Синхронизировано позиций из таблицы: ${parsed.length}`);
+        if (state.tab === 'catalog') {
+          if (state.selectedCategory || state.searchQuery) updateCatalogResults();
+          else render();
+        } else if (state.tab === 'settings') {
+          render();
+        }
       }
     } catch (err) {
-      if (manual) alert('Ошибка загрузки CSV. Проверьте доступ к таблице.');
+      if (manual) alert('Ошибка загрузки CSV. Проверьте, что лист «Каталог» опубликован в формате CSV.');
     }
   }
 
   function parseCSV(str) {
+    const firstLine = str.split(/\r?\n/)[0] || '';
+    const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
     const arr = [];
     let quote = false;
     let row = 0, col = 0;
-    const firstLine = str.split(/\r?\n/)[0] || '';
-    const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
     for (let c = 0; c < str.length; c++) {
-      let cc = str[c], nc = str[c + 1];
+      let cc = str[c], nc = str[c+1];
       arr[row] = arr[row] || [];
       arr[row][col] = arr[row][col] || '';
       if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
@@ -619,7 +641,7 @@
     const sel = document.getElementById('activeObjectSelect');
     const activeObjs = state.objects.filter(o => o.status === 'active');
     if (activeObjs.length === 0) {
-      sel.innerHTML = '<option value="">Нет активных объектов (+)</option>';
+      sel.innerHTML = `<option value="">Нет активных объектов (+)</option>`;
       return;
     }
     if (!activeObjs.some(o => o.id === state.activeObjectId)) {
@@ -651,7 +673,10 @@
   function switchTab(tab) {
     haptic('light');
     state.tab = tab;
-    if (tab !== 'catalog') state.selectedCategory = null;
+    if (tab !== 'catalog') {
+      state.selectedCategory = null;
+      state.selectedSubcategory = 'Все';
+    }
     document.querySelectorAll('.nav-item').forEach(el => {
       el.classList.toggle('active', el.dataset.tab === tab);
     });
@@ -668,170 +693,171 @@
     else if (state.tab === 'settings') renderSettings(root);
   }
 
-  function itemMatchesCategory(itemCatRaw, catObj) {
-    if (!catObj) return true;
-    const itemCat = norm(itemCatRaw);
-    const catName = norm(catObj.name);
-    const firstWord = catName.split(/[\s,]+/)[0];
-    const numPrefix = new RegExp('(^|\\D)' + catObj.id + '[\\.\\s\\-\\)]');
-    return itemCat.includes(catName) ||
-           (catName.includes(itemCat) && itemCat.length > 3) ||
-           (firstWord.length >= 4 && itemCat.includes(firstWord)) ||
-           numPrefix.test(itemCat);
-  }
-
   function getFilteredItems() {
     const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
-    const words = norm(state.searchQuery).split(/\s+/).filter(Boolean);
+    const q = normStr(state.searchQuery);
+
     return state.catalogItems.filter(item => {
-      if (cat && !itemMatchesCategory(item.category, cat)) return false;
-      if (words.length > 0) {
-        const hay = norm(item.name + ' ' + item.category);
-        return words.every(w => hay.includes(w));
+      const itemCatNorm = normStr(item.category);
+      const itemSubNorm = normStr(item.subcategory);
+      const itemNameNorm = normStr(item.name);
+
+      const matchQuery = !q || itemNameNorm.includes(q) || itemSubNorm.includes(q) || itemCatNorm.includes(q);
+
+      let matchCat = true;
+      if (cat) {
+        const catNameNorm = normStr(cat.name);
+        const catNumMatch = itemCatNorm.match(/^(\d+)\./);
+        if (catNumMatch) {
+          matchCat = parseInt(catNumMatch[1], 10) === cat.id;
+        } else {
+          const cleanItemCat = itemCatNorm.replace(/^\d+\.\s*/, '');
+          matchCat = cleanItemCat === catNameNorm || itemCatNorm.includes(catNameNorm.slice(0, 7));
+        }
       }
-      return true;
+
+      let matchSub = true;
+      if (cat && state.selectedSubcategory && state.selectedSubcategory !== 'Все') {
+        matchSub = item.subcategory === state.selectedSubcategory;
+      }
+
+      return matchQuery && matchCat && matchSub;
     });
   }
 
-  function renderItemsListHTML(items, hasCat) {
-    if (items.length > 0) {
+  function renderItemsListHTML(items) {
+    if (items.length === 0) {
       return `
-        <div style="font-size:13px; font-weight:700; color:var(--hint); margin: 12px 0 8px;">
-          Позиции из прайса (${items.length}):
+        <div class="empty-state">
+          ${state.catalogItems.length === 0
+            ? 'Загрузка прайса из Google Таблицы... Или добавьте любую позицию через конфигуратор выше.'
+            : 'По вашему запросу совпадений нет. Соберите нужную позицию через кнопку выше.'}
         </div>
-        ${items.map(item => `
-          <div class="item-card">
-            <div class="item-info">
-              <div style="font-size:11px; color:var(--accent); font-weight:600; margin-bottom:2px;">${item.category}</div>
-              <div class="item-title">${item.name}</div>
-              <div class="item-meta">Ед. изм: ${item.unit} ${item.price ? '• ~' + item.price + ' грн' : ''}</div>
-            </div>
-            <button class="btn" onclick="quickAddById('${item.id}')">+ В корзину</button>
-          </div>
-        `).join('')}
       `;
     }
     return `
-      <div class="empty-state">
-        ${state.catalogItems.length === 0
-          ? 'Загружаем прайс из таблицы... Если список не появился, нажмите «Обновить прайс» в ⚙️.'
-          : hasCat
-            ? 'В этой категории пока нет готовых строк в прайсе — соберите позицию через кнопку конфигуратора выше.'
-            : 'Ничего не найдено. Попробуйте другое слово или выберите категорию.'}
+      <div style="font-size:13px; font-weight:700; color:var(--hint); margin: 12px 0 8px;">
+        Позиции из справочника (${items.length}):
       </div>
+      ${items.map(item => `
+        <div class="item-card">
+          <div class="item-info">
+            ${item.subcategory ? `<div class="item-sub">${escapeHtmlText(item.subcategory)}</div>` : ''}
+            <div class="item-title">${escapeHtmlText(item.name)}</div>
+            <div class="item-meta">Ед. изм: <b>${escapeHtmlText(item.unit)}</b> • ${escapeHtmlText(item.category)}</div>
+          </div>
+          <button class="btn" onclick="quickAddById('${item.id}')">+ В корзину</button>
+        </div>
+      `).join('')}
     `;
   }
 
   function renderCatalog(root) {
     const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
-    const isFiltering = Boolean(cat || state.searchQuery.trim());
 
-    if (!isFiltering) {
-      root.innerHTML = `
-        <input type="search" id="catalogSearchInput" class="search-box" placeholder="🔍 Поиск материала или техники..."
-          value="${escapeAttr(state.searchQuery)}" oninput="onSearch(this.value)" />
-        <div id="catalogDynamicArea">
-          <div class="section-title">
-            <span>Строительный каталог</span>
-            <span class="pill">17 категорий</span>
-          </div>
-          <div class="cat-grid">
-            ${CATEGORIES.map(c => `
-              <div class="cat-card" onclick="openCategory(${c.id})">
-                <div class="cat-top">
-                  <span class="cat-icon">${c.icon}</span>
-                  <span class="cat-num">#${c.id}</span>
-                </div>
-                <div class="cat-name">${c.name}</div>
-                ${c.smartLabel ? `<div class="cat-badge-smart">⚙️ ${c.smartLabel}</div>` : ''}
-              </div>
+    let subcatsHTML = '';
+    if (cat) {
+      const catItems = state.catalogItems.filter(item => {
+        const itemCatNorm = normStr(item.category);
+        const catNumMatch = itemCatNorm.match(/^(\d+)\./);
+        if (catNumMatch) return parseInt(catNumMatch[1], 10) === cat.id;
+        return itemCatNorm.includes(normStr(cat.name).slice(0, 7));
+      });
+      const subcats = ['Все', ...new Set(catItems.map(i => i.subcategory).filter(Boolean))];
+      if (subcats.length > 1) {
+        subcatsHTML = `
+          <div class="subcat-bar">
+            ${subcats.map(sc => `
+              <button class="subcat-chip ${state.selectedSubcategory === sc ? 'active' : ''}"
+                onclick="selectSubcategory('${sc.replace(/'/g, "\'")}')">${escapeHtmlText(sc)}</button>
             `).join('')}
           </div>
-        </div>
-      `;
-      return;
+        `;
+      }
     }
-
-    const matchedItems = getFilteredItems();
 
     root.innerHTML = `
       <div style="display:flex; gap:8px; margin-bottom:10px;">
-        <button class="btn btn-secondary" onclick="backToCategories()">← Категории</button>
-        <input type="search" id="catalogSearchInput" class="search-box" style="margin:0; flex:1;" placeholder="Поиск по названию..."
-          value="${escapeAttr(state.searchQuery)}" oninput="onSearch(this.value)" />
+        ${cat ? `<button class="btn btn-secondary" onclick="backToCategories()">← Категории</button>` : ''}
+        <input type="search" id="catalogSearchInput" class="search-box" style="margin:0; flex:1;"
+          placeholder="${cat ? '🔍 Поиск внутри категории...' : '🔍 Поиск материала или техники...'}"
+          value="${escapeHtmlText(state.searchQuery)}" oninput="onSearchInput(this.value)" />
       </div>
 
-      <div id="catalogDynamicArea">
-        ${cat ? `
-          <div class="section-title">
-            <span>${cat.icon} ${cat.id}. ${cat.name}</span>
-          </div>
-          <div class="obj-card" style="border-color: var(--accent); background: var(--accent-soft);">
-            <div style="font-weight:800; font-size:14px; margin-bottom:4px;">
-              ${cat.smartType !== 'standard' ? '⚙️ Умный конфигуратор позиции' : '✍️ Быстрое добавление позиции в заявку'}
-            </div>
-            <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
-              Укажите точные параметры, размеры, марку и количество для снабженца
-            </div>
-            <button class="btn btn-block" onclick="openConfigurator(${cat.id})">
-              + Собрать позицию (${cat.name})
-            </button>
-          </div>
-        ` : ''}
-
-        ${renderItemsListHTML(matchedItems, Boolean(cat))}
-      </div>
-    `;
-  }
-
-  function openCategory(id) {
-    haptic('light');
-    state.selectedCategory = id;
-    render();
-  }
-
-  function backToCategories() {
-    state.selectedCategory = null;
-    state.searchQuery = '';
-    render();
-  }
-
-  function onSearch(val) {
-    const wasEmpty = !state.selectedCategory && !state.searchQuery.trim();
-    const isEmpty = !state.selectedCategory && !val.trim();
-    state.searchQuery = val;
-
-    if (wasEmpty !== isEmpty) {
-      render();
-      const inp = document.getElementById('catalogSearchInput');
-      if (inp) {
-        inp.focus();
-        inp.setSelectionRange(inp.value.length, inp.value.length);
-      }
-      return;
-    }
-
-    const area = document.getElementById('catalogDynamicArea');
-    if (area) {
-      const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
-      const matchedItems = getFilteredItems();
-      area.innerHTML = (cat ? `
+      ${cat ? `
         <div class="section-title">
-          <span>${cat.icon} ${cat.id}. ${cat.name}</span>
+          <span>${cat.icon} ${cat.name}</span>
         </div>
+        ${subcatsHTML}
         <div class="obj-card" style="border-color: var(--accent); background: var(--accent-soft);">
           <div style="font-weight:800; font-size:14px; margin-bottom:4px;">
             ${cat.smartType !== 'standard' ? '⚙️ Умный конфигуратор позиции' : '✍️ Быстрое добавление позиции в заявку'}
           </div>
           <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
-            Укажите точные параметры, размеры, марку и количество для снабженца
+            Укажите точные параметры, размеры и количество, если позиции нет в списке ниже
           </div>
           <button class="btn btn-block" onclick="openConfigurator(${cat.id})">
             + Собрать позицию (${cat.name})
           </button>
         </div>
-      ` : '') + renderItemsListHTML(matchedItems, Boolean(cat));
+      ` : ''}
+
+      <div id="catalogDynamicArea"></div>
+    `;
+
+    updateCatalogResults();
+  }
+
+  function updateCatalogResults() {
+    const area = document.getElementById('catalogDynamicArea');
+    if (!area) return;
+
+    if (!state.selectedCategory && !state.searchQuery.trim()) {
+      area.innerHTML = `
+        <div class="section-title" style="margin-top:4px;">
+          <span>Строительный каталог</span>
+        </div>
+        <div class="cat-grid">
+          ${CATEGORIES.map(c => `
+            <div class="cat-card" onclick="openCategory(${c.id})">
+              <div class="cat-top">
+                <span class="cat-icon">${c.icon}</span>
+              </div>
+              <div class="cat-name">${c.name}</div>
+              ${c.smartLabel ? `<div class="cat-badge-smart">⚙️ ${c.smartLabel}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else {
+      const matched = getFilteredItems();
+      area.innerHTML = renderItemsListHTML(matched);
     }
+  }
+
+  function openCategory(id) {
+    haptic('light');
+    state.selectedCategory = id;
+    state.selectedSubcategory = 'Все';
+    render();
+  }
+
+  function selectSubcategory(sc) {
+    haptic('light');
+    state.selectedSubcategory = sc;
+    render();
+  }
+
+  function backToCategories() {
+    state.selectedCategory = null;
+    state.selectedSubcategory = 'Все';
+    state.searchQuery = '';
+    render();
+  }
+
+  function onSearchInput(val) {
+    state.searchQuery = val;
+    updateCatalogResults();
   }
 
   function quickAddById(itemId) {
@@ -845,10 +871,10 @@
     });
   }
 
-  function openConfigurator(catId, presetName) {
+  function openConfigurator(catId, presetName = '') {
     haptic('medium');
     const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
-    document.getElementById('configModalTitle').textContent = cat.icon + ' ' + cat.name;
+    document.getElementById('configModalTitle').textContent = `${cat.icon} ${cat.name}`;
     const body = document.getElementById('configModalBody');
 
     let specificFields = '';
@@ -1021,7 +1047,7 @@
       specificFields = `
         <div class="form-group">
           <label class="form-label">Наименование материала / инструмента *</label>
-          <input type="text" id="cfg_model" class="form-control" value="${escapeAttr(presetName || '')}" placeholder="Например: Штукатурка машинная Krumix или Саморез 3.5х35" />
+          <input type="text" id="cfg_model" class="form-control" value="${escapeHtmlText(presetName)}" placeholder="Например: Штукатурка машинная Krumix или Саморез 3.5х35" />
         </div>
       `;
     }
@@ -1067,10 +1093,10 @@
 
   function submitConfigurator(catId) {
     const cat = CATEGORIES.find(c => c.id === catId);
-    const model = document.getElementById('cfg_model') ? document.getElementById('cfg_model').value.trim() : '';
-    const qty = parseFloat(document.getElementById('cfg_qty') ? document.getElementById('cfg_qty').value : '0');
-    const unit = document.getElementById('cfg_unit') ? document.getElementById('cfg_unit').value : 'шт';
-    const note = document.getElementById('cfg_note') ? document.getElementById('cfg_note').value.trim() : '';
+    const model = document.getElementById('cfg_model')?.value.trim();
+    const qty = parseFloat(document.getElementById('cfg_qty')?.value);
+    const unit = document.getElementById('cfg_unit')?.value;
+    const note = document.getElementById('cfg_note')?.value.trim();
 
     if (!model || !qty || qty <= 0) {
       alert('Укажите наименование и корректное количество.');
@@ -1078,27 +1104,24 @@
     }
 
     const extras = ['cfg_thick', 'cfg_ral', 'cfg_len', 'cfg_size', 'cfg_cut', 'cfg_p', 'cfg_delivery', 'cfg_opts', 'cfg_spec', 'cfg_time']
-      .map(id => {
-        const el = document.getElementById(id);
-        return el ? el.value.trim() : '';
-      })
+      .map(id => document.getElementById(id)?.value.trim())
       .filter(Boolean);
 
     let fullName = model;
-    if (extras.length > 0) fullName += ' (' + extras.join(', ') + ')';
-    if (note) fullName += ' [' + note + ']';
+    if (extras.length > 0) fullName += ` (${extras.join(', ')})`;
+    if (note) fullName += ` [${note}]`;
 
     addToCart({
-      category: cat.id + '. ' + cat.name,
+      category: `${cat.id}. ${cat.name}`,
       name: fullName,
-      qty: qty,
-      unit: unit
+      qty,
+      unit
     });
 
     closeModal('configModal');
   }
 
-  function addToCart(entry) {
+  function addToCart({ category, name, qty, unit }) {
     if (!state.activeObjectId) {
       alert('Сначала создайте или выберите активный объект сверху.');
       return;
@@ -1107,16 +1130,14 @@
     state.cart.push({
       id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       objectId: state.activeObjectId,
-      category: entry.category,
-      name: entry.name,
-      qty: entry.qty,
-      unit: entry.unit
+      category,
+      name,
+      qty,
+      unit
     });
     saveState();
-    if (tg && tg.showPopup) {
-      try {
-        tg.showPopup({ title: 'Добавлено', message: entry.name + ' — ' + entry.qty + ' ' + entry.unit, buttons: [{ type: 'ok' }] });
-      } catch (e) {}
+    if (tg?.showPopup) {
+      tg.showPopup({ title: 'Добавлено в корзину', message: `${name} — ${qty} ${unit}`, buttons: [{ type: 'ok' }] });
     }
   }
 
@@ -1129,7 +1150,7 @@
         <span>🛒 Корзина дозакупок</span>
         <span class="pill">${items.length} поз.</span>
       </div>
-      <div class="obj-addr">Объект: <b>${obj ? obj.name : 'Не выбран'}</b> (${obj ? obj.address : ''})</div>
+      <div class="obj-addr">Объект: <b>${obj ? escapeHtmlText(obj.name) : 'Не выбран'}</b> (${obj ? escapeHtmlText(obj.address) : ''})</div>
 
       ${items.length === 0 ? `
         <div class="empty-state">
@@ -1140,19 +1161,19 @@
         ${items.map(item => `
           <div class="item-card">
             <div class="item-info">
-              <div style="font-size:11px; color:var(--accent); font-weight:700;">${item.category}</div>
-              <div class="item-title">${item.name}</div>
-              <div class="item-meta">Количество: <b>${item.qty} ${item.unit}</b></div>
+              <div style="font-size:11px; color:var(--accent); font-weight:700;">${escapeHtmlText(item.category)}</div>
+              <div class="item-title">${escapeHtmlText(item.name)}</div>
+              <div class="item-meta">Количество: <b>${item.qty} ${escapeHtmlText(item.unit)}</b></div>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               <button class="icon-btn" onclick="changeCartQty('${item.id}', -1)">−</button>
               <button class="icon-btn" onclick="changeCartQty('${item.id}', 1)">+</button>
-              <button class="icon-btn" style="color:#ff5252; background:rgba(255,82,82,0.12);" onclick="removeCartItem('${item.id}')">🗑</button>
+              <button class="icon-btn" style="color:#d32f2f; background:rgba(211,47,47,0.1);" onclick="removeCartItem('${item.id}')">🗑</button>
             </div>
           </div>
         `).join('')}
 
-        <div class="form-group" style="margin-top:14px;">
+        <div class="form-group" style="margin-top:12px;">
           <label class="form-label">Общий комментарий к заказу (срок доставки, контакт на объекте)</label>
           <input type="text" id="orderComment" class="form-control" placeholder="Например: Доставка на завтра до 11:00" />
         </div>
@@ -1185,10 +1206,9 @@
     const items = state.cart.filter(i => i.objectId === state.activeObjectId);
     if (!obj || items.length === 0) return;
 
-    const commentEl = document.getElementById('orderComment');
-    const comment = commentEl ? commentEl.value.trim() : '';
-    const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
-    const sender = user ? ((user.first_name || '') + ' ' + (user.last_name || '') + ' (@' + (user.username || user.id) + ')').trim() : 'Пользователь Mini App';
+    const comment = document.getElementById('orderComment')?.value.trim() || '';
+    const user = tg?.initDataUnsafe?.user;
+    const sender = user ? `${user.first_name || ''} ${user.last_name || ''} (@${user.username || user.id})`.trim() : 'Пользователь Mini App';
 
     const orderPayload = {
       orderId: 'ORD-' + Date.now().toString().slice(-6),
@@ -1196,14 +1216,14 @@
       objectName: obj.name,
       objectAddress: obj.address,
       foreman: obj.foreman || sender,
-      sender: sender,
-      comment: comment,
+      sender,
+      comment,
       items: items.map(i => ({
         category: i.category,
         name: i.name,
         qty: i.qty,
         unit: i.unit,
-        combined: i.name + ' — ' + i.qty + ' ' + i.unit
+        combined: `${i.name} — ${i.qty} ${i.unit}`
       }))
     };
 
@@ -1227,7 +1247,7 @@
     state.cart = state.cart.filter(i => i.objectId !== state.activeObjectId);
     saveState();
     haptic('heavy');
-    alert('✅ Заявка ' + orderPayload.orderId + ' сформирована (' + orderPayload.items.length + ' поз.)!');
+    alert(`✅ Заявка ${orderPayload.orderId} сформирована (${orderPayload.items.length} поз.)!`);
     switchTab('orders');
   }
 
@@ -1241,10 +1261,10 @@
       ${activeObjs.map(o => `
         <div class="obj-card ${o.id === state.activeObjectId ? 'active-obj' : ''}">
           <div class="obj-header">
-            <div class="obj-title">${o.name}</div>
+            <div class="obj-title">${escapeHtmlText(o.name)}</div>
             ${o.id === state.activeObjectId ? '<span class="pill">Выбран</span>' : ''}
           </div>
-          <div class="obj-addr">📍 ${o.address} ${o.foreman ? '<br>👷 ' + o.foreman : ''}</div>
+          <div class="obj-addr">📍 ${escapeHtmlText(o.address)} ${o.foreman ? `<br>👷 ${escapeHtmlText(o.foreman)}` : ''}</div>
           <div class="obj-actions">
             ${o.id !== state.activeObjectId ? `<button class="btn" onclick="changeActiveObject('${o.id}')">Сделать активным</button>` : ''}
             <button class="btn btn-secondary" onclick="archiveObject('${o.id}')">В архив</button>
@@ -1272,9 +1292,9 @@
     }
     const newObj = {
       id: 'obj_' + Date.now(),
-      name: name,
-      address: address,
-      foreman: foreman,
+      name,
+      address,
+      foreman,
       status: 'active'
     };
     state.objects.unshift(newObj);
@@ -1303,14 +1323,14 @@
       ` : state.orders.map(ord => `
         <div class="obj-card">
           <div class="obj-header">
-            <div class="obj-title">${ord.orderId} • ${ord.objectName}</div>
+            <div class="obj-title">${escapeHtmlText(ord.orderId)} • ${escapeHtmlText(ord.objectName)}</div>
             <span class="pill">${ord.items.length} поз.</span>
           </div>
-          <div class="obj-addr">🕒 ${ord.createdAt} • 📍 ${ord.objectAddress}</div>
+          <div class="obj-addr">🕒 ${escapeHtmlText(ord.createdAt)} • 📍 ${escapeHtmlText(ord.objectAddress)}</div>
           <div style="font-size:13px; line-height:1.45; margin-bottom:8px;">
-            ${ord.items.map(i => '• ' + i.combined).join('<br>')}
+            ${ord.items.map(i => `• ${escapeHtmlText(i.combined)}`).join('<br>')}
           </div>
-          ${ord.comment ? `<div style="font-size:12px; color:var(--hint);">💬 ${ord.comment}</div>` : ''}
+          ${ord.comment ? `<div style="font-size:12px; color:var(--hint);">💬 ${escapeHtmlText(ord.comment)}</div>` : ''}
         </div>
       `).join('')}
     `;
@@ -1327,8 +1347,8 @@
         <div class="empty-state">В архиве пока нет завершённых объектов.</div>
       ` : archived.map(o => `
         <div class="obj-card">
-          <div class="obj-title">${o.name}</div>
-          <div class="obj-addr">📍 ${o.address}</div>
+          <div class="obj-title">${escapeHtmlText(o.name)}</div>
+          <div class="obj-addr">📍 ${escapeHtmlText(o.address)}</div>
           <button class="btn btn-secondary" onclick="restoreObject('${o.id}')">Вернуть в работу</button>
         </div>
       `).join('')}
@@ -1353,12 +1373,12 @@
       <div class="obj-card">
         <div class="form-group">
           <label class="form-label">1. Ссылка на опубликованный CSV листа «Каталог»</label>
-          <input type="url" id="setCsvUrl" class="form-control" value="${escapeAttr(state.settings.csvUrl)}"
+          <input type="url" id="setCsvUrl" class="form-control" value="${escapeHtmlText(state.settings.csvUrl)}"
             placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" />
         </div>
         <div class="form-group">
           <label class="form-label">2. Webhook URL из Make.com (приём заказов)</label>
-          <input type="url" id="setWebhookUrl" class="form-control" value="${escapeAttr(state.settings.webhookUrl)}"
+          <input type="url" id="setWebhookUrl" class="form-control" value="${escapeHtmlText(state.settings.webhookUrl)}"
             placeholder="https://hook.eu2.make.com/..." />
         </div>
         <div style="display:flex; gap:8px;">
@@ -1384,8 +1404,12 @@
     document.getElementById(id).classList.remove('open');
   }
 
-  function escapeAttr(str) {
-    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function escapeHtmlText(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   renderTopBar();
