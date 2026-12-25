@@ -17,7 +17,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --primary: #ea580c;
-      --primary-dark: #c2410c;
       --dark: #0f172a;
       --border: #e2e8f0;
       --green: #16a34a;
@@ -343,8 +342,7 @@
     }
 
     function parseCSV(text) {
-      const firstLine = text.split(/?
-/)[0] || "";
+      const firstLine = text.split(/\r?\n/)[0] || "";
       const delim = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
       const rows = [];
       let row = [], cur = "", inQuotes = false;
@@ -357,10 +355,8 @@
         } else {
           if (ch === '"') inQuotes = true;
           else if (ch === delim) { row.push(cur.trim()); cur = ""; }
-          else if (ch === "
-" || (ch === "" && next === "
-")) {
-            if (ch === "") i++;
+          else if (ch === "\n" || (ch === "\r" && next === "\n")) {
+            if (ch === "\r") i++;
             row.push(cur.trim());
             if (row.some(c => c !== "")) rows.push(row);
             row = []; cur = "";
@@ -514,15 +510,17 @@
       list.innerHTML = html;
     }
 
+    function escAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
     function renderItemCard(item) {
-      const safeName = item.name.replace(/'/g, "\'").replace(/"/g, "&quot;");
-      const safeCat = item.category.replace(/'/g, "\'").replace(/"/g, "&quot;");
       return `<div class="item-card">
         <div class="item-info">
           <div class="item-name">${item.name}</div>
           <div class="item-sub">${item.subcat} • ед. изм: <b>${item.unit}</b></div>
         </div>
-        <button class="add-btn" onclick="addToCart('${safeCat}', '${safeName}', 1, '${item.unit}')">+ В корзину</button>
+        <button class="add-btn" onclick="addToCart('${escAttr(item.category)}', '${escAttr(item.name)}', 1, '${escAttr(item.unit)}')">+ В корзину</button>
       </div>`;
     }
 
@@ -814,17 +812,10 @@
 
     function copyOrderText() {
       const obj = state.objects.find(o => o.id === state.activeObjId);
-      const header = `📦 ЗАЯВКА НА СНАБЖЕНИЕ
-🏗 Объект: ${obj ? obj.id + " — " + obj.name : "Не указан"}
-👷 Прораб: ${obj ? obj.foreman : ""}
-
-`;
-      const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} — ${i.qty} ${i.unit}`).join("
-");
+      const header = `📦 ЗАЯВКА НА СНАБЖЕНИЕ\n🏗 Объект: ${obj ? obj.id + " — " + obj.name : "Не указан"}\n👷 Прораб: ${obj ? obj.foreman : ""}\n\n`;
+      const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} — ${i.qty} ${i.unit}`).join("\n");
       const note = document.getElementById("orderNote").value.trim();
-      const full = header + lines + (note ? `
-
-💬 Комментарий: ${note}` : "");
+      const full = header + lines + (note ? `\n\n💬 Комментарий: ${note}` : "");
       navigator.clipboard.writeText(full).then(() => showToast("📋 Текст заявки скопирован"));
     }
 
