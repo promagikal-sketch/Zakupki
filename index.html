@@ -7,19 +7,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="СтройМаркет">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%E2%80%94%20%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22short_name%22%3A%22%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D">
+  <meta name="theme-color" content="#090d16">
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%E2%80%94%20%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22short_name%22%3A%22%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d16%22%2C%22theme_color%22%3A%22%23090d16%22%7D">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #ea580c;
-      --dark: #0f172a;
-      --border: #e2e8f0;
-      --green: #16a34a;
+      --bg: #090d16;
+      --surface: #131b2e;
+      --surface-hover: #1b2640;
+      --surface-2: #0f1626;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #f97316;
+      --primary-glow: rgba(249, 115, 22, 0.25);
+      --border: #1e293b;
+      --green: #22c55e;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -27,120 +29,141 @@
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--text);
-      padding-top: calc(114px + var(--safe-top));
-      padding-bottom: calc(82px + var(--safe-bottom));
+      padding-top: calc(116px + var(--safe-top));
+      padding-bottom: calc(84px + var(--safe-bottom));
     }
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-      background: var(--dark); color: #fff;
+      background: rgba(9, 13, 22, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       padding: calc(10px + var(--safe-top)) 14px 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }
     .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
-    .badge-snab { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.5px; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
-    .obj-bar { display: flex; gap: 6px; align-items: center; }
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.2px; }
+    .badge-snab {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.5px;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; }
+    .counter-pill {
+      font-size: 11px; font-weight: 700; color: #cbd5e1; background: var(--surface);
+      border: 1px solid var(--border); padding: 3px 9px; border-radius: 12px; cursor: pointer;
+    }
+    .obj-bar { display: flex; gap: 7px; align-items: center; }
     .obj-select {
-      flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155;
-      border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 600; outline: none;
+      flex: 1; background: var(--surface); color: #fff; border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; font-size: 13px; font-weight: 600; outline: none;
     }
     .icon-btn {
-      background: #1e293b; color: #fff; border: 1px solid #334155;
-      border-radius: 10px; width: 38px; height: 38px; font-size: 17px;
+      background: var(--surface); color: #fff; border: 1px solid var(--border);
+      border-radius: 11px; width: 38px; height: 38px; font-size: 17px;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .icon-btn.accent { background: var(--primary); border-color: var(--primary); }
+    .icon-btn.accent { background: var(--primary); border-color: var(--primary); box-shadow: 0 2px 10px var(--primary-glow); }
     .container { padding: 12px; max-width: 680px; margin: 0 auto; }
     .section { display: none; }
     .section.active { display: block; }
     .search-box {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
     }
+    .search-box::placeholder { color: var(--muted); }
+    .search-box:focus { border-color: var(--primary); }
     .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .cat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px 12px; display: flex; flex-direction: column; gap: 6px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; position: relative;
+      background: linear-gradient(145deg, #151e33, #101726);
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22); cursor: pointer; position: relative; transition: transform 0.12s;
     }
-    .cat-card:active { transform: scale(0.98); background: #fff7ed; border-color: var(--primary); }
-    .cat-icon { font-size: 24px; }
-    .cat-title { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--text); }
-    .cat-meta { font-size: 11px; color: var(--muted); }
+    .cat-card:active { transform: scale(0.97); border-color: var(--primary); background: var(--surface-hover); }
+    .cat-card.has-items { border-color: rgba(249, 115, 22, 0.45); }
+    .cat-icon {
+      width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: center; font-size: 21px;
+    }
+    .cat-title { font-size: 13px; font-weight: 700; line-height: 1.25; color: #f1f5f9; }
+    .cat-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .cat-card.has-items .cat-meta { color: #fb923c; }
     .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .pill {
-      background: #fff; border: 1px solid var(--border); border-radius: 20px;
-      padding: 6px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      background: var(--surface); color: #cbd5e1; border: 1px solid var(--border); border-radius: 20px;
+      padding: 6px 13px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
-    .pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .item-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .item-info { flex: 1; min-width: 0; }
-    .item-name { font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 3px; word-break: break-word; }
+    .item-name { font-size: 14px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; color: #f8fafc; word-break: break-word; }
     .item-sub { font-size: 11px; color: var(--muted); }
+    .item-sub b { color: #e2e8f0; }
     .add-btn {
       background: var(--primary); color: #fff; border: none; border-radius: 10px;
-      padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
-    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .card-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
     .btn-primary {
-      width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px;
-      padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+      width: 100%; background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border: none; border-radius: 12px;
+      padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px var(--primary-glow);
     }
     .btn-dark {
-      width: 100%; background: var(--dark); color: #fff; border: none; border-radius: 12px;
+      width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 12px;
       padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 7px; }
     .qty-btn {
-      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
-      background: #f8fafc; font-weight: 700; font-size: 16px; cursor: pointer;
+      width: 31px; height: 31px; border-radius: 8px; border: 1px solid #334155;
+      background: #1e293b; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer;
+    }
+    .qty-input {
+      width: 54px; text-align: center; padding: 6px; border: 1px solid #334155;
+      background: var(--bg); color: #fff; border-radius: 8px; font-weight: 700; font-size: 14px;
     }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: #0f172a; border-top: 1px solid #1e293b;
+      background: #060911; border-top: 1px solid var(--border);
       display: flex; justify-content: space-around;
       padding: 8px 4px calc(8px + var(--safe-bottom));
     }
     .nav-btn {
-      background: none; border: none; color: #94a3b8;
+      background: none; border: none; color: #64748b;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 600; cursor: pointer; position: relative; flex: 1;
+      font-size: 10px; font-weight: 700; cursor: pointer; position: relative; flex: 1;
     }
     .nav-btn .ico { font-size: 19px; }
     .nav-btn.active { color: #ffffff; }
-    .nav-btn.active .ico { transform: scale(1.08); }
     .nav-btn.active::after {
-      content: ""; width: 20px; height: 3px; background: var(--primary); border-radius: 2px; margin-top: 2px;
+      content: ""; width: 22px; height: 3px; background: var(--primary); border-radius: 2px; margin-top: 2px;
     }
     .cart-badge {
       position: absolute; top: -2px; right: 16%; background: var(--primary); color: #fff;
-      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px;
+      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 10px;
     }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100;
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 680px; border-radius: 20px 20px 0 0;
+      background: #111827; color: var(--text); border-top: 1px solid #334155;
+      width: 100%; max-width: 680px; border-radius: 20px 20px 0 0;
       padding: 18px 16px calc(22px + var(--safe-bottom)); max-height: 88vh; overflow-y: auto;
     }
     .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-title { font-size: 17px; font-weight: 800; }
-    .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .close-btn { background: #1e293b; color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     .field input, .field select, .field textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit;
+      width: 100%; padding: 10px 12px; border: 1px solid #334155; background: #090d16; color: #fff;
+      border-radius: 10px; font-size: 14px; font-family: inherit; outline: none;
     }
     .toast {
-      position: fixed; top: calc(122px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 20px;
-      font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      position: fixed; top: calc(124px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; border: 1px solid var(--primary); padding: 9px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
     }
   </style>
 </head>
@@ -154,7 +177,7 @@
         <span>Снабжение — СтройМаркет</span>
         <span id="syncDot" class="status-dot" title="База синхронизирована"></span>
       </div>
-      <div style="font-size:11px; color:#94a3b8; cursor:pointer;" id="catalogCounter" onclick="syncAllData(false)">Загрузка...</div>
+      <div class="counter-pill" id="catalogCounter" onclick="syncAllData(false)">Загрузка...</div>
     </div>
     <div class="obj-bar">
       <select id="activeObjSelect" class="obj-select" onchange="selectActiveObject(this.value)"></select>
@@ -165,10 +188,10 @@
 
   <main class="container">
     <section id="sec-catalog" class="section active">
-      <input type="search" id="searchInput" class="search-box" placeholder="🔍 Поиск по каталогу (саморез, профиль, бетон...)" oninput="handleSearch(this.value)">
+      <input type="search" id="searchInput" class="search-box" placeholder="🔍 Поиск по каталогу (саморез, дюбель, бетон...)" oninput="handleSearch(this.value)">
       <div id="catHeader" style="display:none; margin-bottom:10px;">
-        <button class="pill" onclick="backToCategories()">← Все 17 категорий</button>
-        <div id="currentCatTitle" style="font-size:16px; font-weight:800; margin-top:8px;"></div>
+        <button class="pill" onclick="backToCategories()">← Все категории</button>
+        <div id="currentCatTitle" style="font-size:17px; font-weight:800; margin-top:8px;"></div>
       </div>
       <div id="subcatPills" class="pill-row" style="display:none;"></div>
       <div id="categoriesGrid" class="cat-grid"></div>
@@ -188,7 +211,7 @@
           <input type="text" id="orderNote" placeholder="Например: срочно на утро, выгрузка краном">
         </div>
         <button id="sendOrderBtn" class="btn-primary" onclick="submitOrder()">🚀 Отправить заявку в снабжение</button>
-        <button class="btn-dark" style="margin-top:8px; background:#475569;" onclick="copyOrderText()">📋 Скопировать текстом для Telegram</button>
+        <button class="btn-dark" style="margin-top:8px;" onclick="copyOrderText()">📋 Скопировать текстом для Telegram</button>
       </div>
     </section>
 
@@ -265,11 +288,11 @@
         <div class="modal-title">⚙️ Настройки и синхронизация</div>
         <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
-      <div id="diagBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:11px;margin-bottom:11px;color:#334155;">
+      <div id="diagBox" style="background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;font-size:11px;margin-bottom:11px;color:#cbd5e1;line-height:1.4;">
         Статус загрузки: ожидание...
       </div>
       <div class="field">
-        <label>Make.com Custom Webhook URL (для листа «Заказы_Объектов»)</label>
+        <label>Make.com Custom Webhook URL (листы «Заказы_Объектов» / «Объекты»)</label>
         <input type="url" id="setWebhookUrl" placeholder="https://hook.eu2.make.com/...">
       </div>
       <div class="field">
@@ -281,7 +304,7 @@
         <input type="url" id="setObjectsUrl">
       </div>
       <button class="btn-primary" onclick="saveSettings()">💾 Сохранить и обновить базу</button>
-      <button class="btn-dark" style="margin-top:8px; background:#dc2626;" onclick="forceResetCache()">🔄 Сбросить кэш (принудительно)</button>
+      <button class="btn-dark" style="margin-top:8px; border-color:#ef4444; color:#fca5a5;" onclick="forceResetCache()">🔄 Сбросить кэш (принудительно)</button>
       <div style="margin-top:12px; font-size:11px; color:var(--muted); line-height:1.4;">
         💡 <b>PWA для iPhone:</b> откройте ссылку в Safari → кнопка «Поделиться» (квадрат со стрелкой вверх) → «На экран „Домой“».
       </div>
@@ -336,6 +359,10 @@
       lastDiag: "Инициализация..."
     };
 
+    function norm(str) {
+      return String(str || "").toLowerCase().replace(/ё/g, "е").trim();
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       if (!t) return;
@@ -386,9 +413,16 @@
           if (txt && !txt.trim().startsWith("<!DOCTYPE")) return txt;
         }
       } catch (e) {}
-      const proxyRes = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(target));
-      if (!proxyRes.ok) throw new Error("HTTP " + proxyRes.status);
-      return await proxyRes.text();
+      try {
+        const p1 = await fetch("https://corsproxy.io/?" + encodeURIComponent(target));
+        if (p1.ok) {
+          const txt = await p1.text();
+          if (txt && !txt.trim().startsWith("<!DOCTYPE")) return txt;
+        }
+      } catch (e) {}
+      const p2 = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(target));
+      if (!p2.ok) throw new Error("HTTP " + p2.status);
+      return await p2.text();
     }
 
     async function syncAllData(silent = false) {
@@ -397,7 +431,7 @@
       try {
         const catText = await fetchSheetText(state.catalogUrl);
         const rows = parseCSV(catText);
-        diagLog.push("Каталог строк CSV: " + rows.length);
+        diagLog.push("CSV строк: " + rows.length);
         const parsed = rows.slice(1).map(r => {
           const id = (r[0] || "").trim();
           const cat = (r[1] || "Прочее").trim();
@@ -406,17 +440,18 @@
           const unit = (r[4] || "шт.").trim();
           const finalName = nameColD || (r[2] && r[1] ? r[2] : "");
           return { id, category: cat, subcat: sub, name: finalName, unit };
-        }).filter(item => item.name && item.name.toLowerCase() !== "наименование товара");
+        }).filter(item => item.name && norm(item.name) !== "наименование товара");
 
         if (parsed.length) {
           state.catalog = parsed;
           localStorage.setItem("sm_catalog_cache", JSON.stringify(parsed));
-          diagLog.push("Загружено товаров: " + parsed.length);
+          const uniqueCats = [...new Set(parsed.map(i => i.category))];
+          diagLog.push("Товаров: " + parsed.length + " | Категории в таблице: " + uniqueCats.join(", "));
         } else {
-          diagLog.push("Ошибка разбора колонок! Пример строки: " + JSON.stringify(rows[1] || rows[0] || []));
+          diagLog.push("Пустой разбор! Пример строки: " + JSON.stringify(rows[1] || rows[0] || []));
         }
       } catch (e) {
-        diagLog.push("Ошибка сети Каталог: " + e.message);
+        diagLog.push("Ошибка Каталог: " + e.message);
       }
 
       try {
@@ -436,7 +471,7 @@
         localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
         diagLog.push("Объектов: " + state.objects.length);
       } catch (e) {
-        diagLog.push("Ошибка сети Объекты: " + e.message);
+        diagLog.push("Ошибка Объекты: " + e.message);
       }
 
       state.lastDiag = diagLog.join(" | ");
@@ -446,11 +481,11 @@
         localStorage.setItem("sm_active_obj", state.activeObjId);
       }
       renderAll();
-      if (!silent) showToast("✅ " + state.catalog.length + " поз. в каталоге");
+      if (!silent) showToast("✅ " + state.catalog.length + " поз. загружено");
     }
 
     function renderAll() {
-      document.getElementById("catalogCounter").textContent = state.catalog.length + " поз.";
+      document.getElementById("catalogCounter").textContent = state.catalog.length + " поз. ↻";
       renderObjectsSelect();
       renderCategoriesOrItems();
       renderCart();
@@ -482,8 +517,8 @@
     }
 
     function matchCategory(itemCat, cardName) {
-      const a = itemCat.toLowerCase().trim();
-      const b = cardName.toLowerCase().trim();
+      const a = norm(itemCat);
+      const b = norm(cardName);
       if (!a) return false;
       if (a === b || a.includes(b) || b.includes(a)) return true;
       const wA = a.split(/[\s,/-]+/)[0];
@@ -492,7 +527,7 @@
     }
 
     function renderCategoriesOrItems() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const q = norm(document.getElementById("searchInput").value);
       const grid = document.getElementById("categoriesGrid");
       const list = document.getElementById("itemsList");
       const hdr = document.getElementById("catHeader");
@@ -500,7 +535,7 @@
 
       if (q.length >= 2) {
         grid.style.display = "none"; hdr.style.display = "none"; pills.style.display = "none";
-        const found = state.catalog.filter(i => i.name.toLowerCase().includes(q) || i.subcat.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+        const found = state.catalog.filter(i => norm(i.name).includes(q) || norm(i.subcat).includes(q) || norm(i.category).includes(q));
         list.innerHTML = found.length
           ? found.map(item => renderItemCard(item)).join("")
           : '<div class="card-box" style="text-align:center;color:var(--muted);">Ничего не найдено</div>';
@@ -510,27 +545,33 @@
       if (!state.currentCategory) {
         hdr.style.display = "none"; pills.style.display = "none";
         grid.style.display = "grid";
-        grid.innerHTML = CATEGORIES_17.map(c => {
+
+        let cardsHtml = CATEGORIES_17.map(c => {
           const cnt = state.catalog.filter(i => matchCategory(i.category, c.name)).length;
-          return `<div class="cat-card" onclick="openCategory('${c.name}', '${c.cfg || ""}')">
+          return `<div class="cat-card ${cnt ? "has-items" : ""}" onclick="openCategory('${escAttr(c.name)}', '${c.cfg || ""}')">
             <div class="cat-icon">${c.icon}</div>
-            <div class="cat-title">${c.name}</div>
-            <div class="cat-meta">${cnt ? cnt + " поз. в базе" : (c.cfg ? "Умный конфигуратор" : "Открыть раздел")}</div>
+            <div>
+              <div class="cat-title">${c.name}</div>
+              <div class="cat-meta" style="margin-top:4px;">${cnt ? cnt + " поз. в базе" : (c.cfg ? "⚡ Конфигуратор" : "Открыть раздел")}</div>
+            </div>
           </div>`;
         }).join("");
 
         const unmatched = state.catalog.filter(i => !CATEGORIES_17.some(c => matchCategory(i.category, c.name)));
         if (unmatched.length) {
           const extraCats = [...new Set(unmatched.map(i => i.category))];
-          grid.innerHTML += extraCats.map(ec => {
+          cardsHtml += extraCats.map(ec => {
             const cnt = unmatched.filter(i => i.category === ec).length;
-            return `<div class="cat-card" onclick="openCategory('${escAttr(ec)}', '')">
+            return `<div class="cat-card has-items" onclick="openCategory('${escAttr(ec)}', '')">
               <div class="cat-icon">📦</div>
-              <div class="cat-title">${ec}</div>
-              <div class="cat-meta">${cnt} поз. в базе</div>
+              <div>
+                <div class="cat-title">${ec}</div>
+                <div class="cat-meta" style="margin-top:4px;">${cnt} поз. в базе</div>
+              </div>
             </div>`;
           }).join("");
         }
+        grid.innerHTML = cardsHtml;
         list.innerHTML = "";
         return;
       }
@@ -546,16 +587,16 @@
 
       let html = "";
       if (state.currentCategory.cfg) {
-        html += `<div class="card-box" style="background:#fff7ed;border-color:#fdba74;display:flex;justify-content:space-between;align-items:center;">
-          <div><div style="font-weight:800;font-size:14px;">⚡ Умный конфигуратор</div>
-          <div style="font-size:12px;color:var(--muted);">Точный расчёт размеров, марок или техники</div></div>
+        html += `<div class="card-box" style="background:linear-gradient(135deg,#2a1810,#151e33);border-color:rgba(249,115,22,0.5);display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-weight:800;font-size:14px;color:#fb923c;">⚡ Умный конфигуратор</div>
+          <div style="font-size:12px;color:#cbd5e1;">Точный расчёт размеров, марок или техники</div></div>
           <button class="add-btn" onclick="openConfigurator('${state.currentCategory.cfg}')">Открыть</button>
         </div>`;
       }
       const filtered = state.currentSubcat === "Все" ? catItems : catItems.filter(i => i.subcat === state.currentSubcat);
       html += filtered.length
         ? filtered.map(item => renderItemCard(item)).join("")
-        : (!state.currentCategory.cfg ? '<div class="card-box" style="text-align:center;color:var(--muted);">Позиции для этой категории скоро появятся в таблице</div>' : "");
+        : (!state.currentCategory.cfg ? '<div class="card-box" style="text-align:center;color:var(--muted);">В этой категории пока нет позиций в таблице</div>' : "");
       list.innerHTML = html;
     }
 
@@ -696,14 +737,14 @@
           </div>
           <div class="qty-ctrl">
             <button class="qty-btn" onclick="updateCartQty(${idx}, -1)">−</button>
-            <input type="number" step="any" value="${item.qty}" onchange="setCartQtyDirect(${idx}, this.value)" style="width:56px;text-align:center;padding:5px;border:1px solid var(--border);border-radius:8px;font-weight:700;">
+            <input type="number" step="any" class="qty-input" value="${item.qty}" onchange="setCartQtyDirect(${idx}, this.value)">
             <button class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
           </div>
         </div>
       `).join("");
     }
 
-    function createNewObject() {
+    async function createNewObject() {
       const name = document.getElementById("newObjName").value.trim();
       const foreman = document.getElementById("newObjForeman").value.trim() || "Прораб";
       if (!name) return showToast("⚠️ Укажите адрес объекта");
@@ -724,6 +765,18 @@
       document.getElementById("newObjForeman").value = "";
       closeModal("newObjModal");
       renderAll();
+
+      if (state.webhookUrl) {
+        try {
+          await fetch(state.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event: "new_object", object: newObj })
+          });
+          showToast("✅ Объект создан и отправлен в таблицу");
+          return;
+        } catch (e) {}
+      }
       showToast("✅ Объект " + newObj.id + " создан");
     }
 
@@ -755,7 +808,7 @@
 
       document.getElementById("archiveList").innerHTML = archived.length
         ? archived.map(o => `
-          <div class="card-box" style="opacity:0.8;">
+          <div class="card-box" style="opacity:0.75;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <div>
                 <div style="font-size:11px;color:var(--muted);">${o.id} • Закрыт</div>
@@ -776,11 +829,11 @@
       box.innerHTML = state.orders.map(ord => `
         <div class="card-box">
           <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
-            <span><b>${ord.order_id}</b> • ${ord.date}</span>
+            <span><b style="color:#fff;">${ord.order_id}</b> • ${ord.date}</span>
             <span style="color:var(--green);font-weight:700;">${ord.status}</span>
           </div>
           <div style="font-size:14px;font-weight:800;margin:4px 0;">${ord.object_id} — ${ord.object_address}</div>
-          <div style="font-size:12px;color:#334155;">${ord.items.map(i => `• ${i.name} — <b>${i.qty} ${i.unit}</b>`).join("<br>")}</div>
+          <div style="font-size:12px;color:#cbd5e1;">${ord.items.map(i => `• ${i.name} — <b>${i.qty} ${i.unit}</b>`).join("<br>")}</div>
         </div>
       `).join("");
     }
@@ -816,6 +869,7 @@
       }));
 
       const payload = {
+        event: "new_order",
         order_id: `ORD-${baseNum}`,
         date: dateStr,
         object_id: obj.id,
