@@ -1,1455 +1,863 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Снабжение — СтройМаркет</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="СтройМаркет">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%E2%80%94%20%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22short_name%22%3A%22%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #f4f5f7);
-      --card: var(--tg-theme-secondary-bg-color, #ffffff);
-      --text: var(--tg-theme-text-color, #1a1d20);
-      --hint: var(--tg-theme-hint-color, #8e969f);
-      --accent: #f57c00;
-      --accent-soft: rgba(245, 124, 0, 0.14);
-      --border: rgba(140, 140, 140, 0.22);
-      --radius: 14px;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #ea580c;
+      --primary-dark: #c2410c;
+      --dark: #0f172a;
+      --border: #e2e8f0;
+      --green: #16a34a;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 96px;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      padding-top: calc(114px + var(--safe-top));
+      padding-bottom: calc(82px + var(--safe-bottom));
     }
-
-    .top-bar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--card);
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      background: var(--dark); color: #fff;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }
-
-    .brand-badge {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 6px 9px;
-      border-radius: 9px;
-      letter-spacing: 0.3px;
-      flex-shrink: 0;
+    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .badge-snab { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.5px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .obj-bar { display: flex; gap: 6px; align-items: center; }
+    .obj-select {
+      flex: 1; background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 600; outline: none;
     }
-
-    .object-select-wrap {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .object-select-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      color: var(--hint);
-      font-weight: 600;
-      letter-spacing: 0.4px;
-    }
-
-    select.object-select {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 700;
-      padding: 2px 0;
-      outline: none;
-      text-overflow: ellipsis;
-    }
-
     .icon-btn {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: none;
-      border-radius: 10px;
-      width: 36px;
-      height: 36px;
-      font-size: 18px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      background: #1e293b; color: #fff; border: 1px solid #334155;
+      border-radius: 10px; width: 38px; height: 38px; font-size: 17px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-
-    .container {
-      padding: 14px;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .section-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 0 0 12px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
+    .icon-btn.accent { background: var(--primary); border-color: var(--primary); }
+    .container { padding: 12px; max-width: 680px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
     .search-box {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
     }
-
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
+    .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .cat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      cursor: pointer;
-      transition: transform 0.1s ease;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 12px; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; position: relative;
     }
-
-    .cat-card:active {
-      transform: scale(0.97);
-    }
-
-    .cat-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .cat-icon {
-      font-size: 24px;
-    }
-
-    .cat-count {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 7px;
-      border-radius: 8px;
-    }
-
-    .cat-name {
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .cat-badge-smart {
-      font-size: 10px;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .subcat-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .subcat-bar::-webkit-scrollbar { display: none; }
-
-    .subcat-chip {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 11px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .subcat-chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .item-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .item-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-sub {
-      font-size: 11px;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .item-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      line-height: 1.3;
-    }
-
-    .item-meta {
-      font-size: 12px;
-      color: var(--hint);
-    }
-
-    .btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-    }
-
-    .btn-secondary {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-block {
-      width: 100%;
-      padding: 13px;
-      font-size: 15px;
-      border-radius: 12px;
-    }
-
-    .obj-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .obj-card.active-obj {
-      border: 2px solid var(--accent);
-    }
-
-    .obj-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .obj-title {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .obj-addr {
-      font-size: 12px;
-      color: var(--hint);
-      margin-bottom: 10px;
-    }
-
-    .obj-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px calc(env(safe-area-inset-bottom, 12px) + 12px);
-      z-index: 60;
-      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
-    }
-
-    .nav-item {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      opacity: 0.68;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      position: relative;
-      padding: 2px 0;
-    }
-
-    .nav-item.active {
-      color: var(--accent);
-      opacity: 1;
-      font-weight: 800;
-    }
-
-    .nav-icon {
-      font-size: 20px;
-      line-height: 1;
-    }
-
-    .cart-badge {
-      position: absolute;
-      top: -2px;
-      right: 20%;
-      background: var(--accent);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 10px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      z-index: 100;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-sheet {
-      background: var(--card);
-      width: 100%;
-      max-width: 600px;
-      border-radius: 20px 20px 0 0;
-      padding: 18px 16px 32px;
-      max-height: 88vh;
-      overflow-y: auto;
-      animation: slideUp 0.2s ease-out;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 800;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--hint);
-      margin-bottom: 5px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--hint);
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
+    .cat-card:active { transform: scale(0.98); background: #fff7ed; border-color: var(--primary); }
+    .cat-icon { font-size: 24px; }
+    .cat-title { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .cat-meta { font-size: 11px; color: var(--muted); }
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .item-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 3px; word-break: break-word; }
+    .item-sub { font-size: 11px; color: var(--muted); }
+    .add-btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .card-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn-dark {
+      width: 100%; background: var(--dark); color: #fff; border: none; border-radius: 12px;
+      padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; font-weight: 700; font-size: 16px; cursor: pointer;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: #0f172a; border-top: 1px solid #1e293b;
+      display: flex; justify-content: space-around;
+      padding: 8px 4px calc(8px + var(--safe-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: #94a3b8;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 600; cursor: pointer; position: relative; flex: 1;
+    }
+    .nav-btn .ico { font-size: 19px; }
+    .nav-btn.active { color: #ffffff; }
+    .nav-btn.active .ico { transform: scale(1.08); }
+    .nav-btn.active::after {
+      content: ""; width: 20px; height: 3px; background: var(--primary); border-radius: 2px; margin-top: 2px;
+    }
+    .cart-badge {
+      position: absolute; top: -2px; right: 16%; background: var(--primary); color: #fff;
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 680px; border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(22px + var(--safe-bottom)); max-height: 88vh; overflow-y: auto;
+    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 17px; font-weight: 800; }
+    .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit;
+    }
+    .toast {
+      position: fixed; top: calc(122px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
   </style>
 </head>
 <body>
+  <div id="toast" class="toast"></div>
 
-  <div class="top-bar">
-    <div class="brand-badge">СНАБ</div>
-    <div class="object-select-wrap">
-      <div class="object-select-label">Активный объект</div>
-      <select id="activeObjectSelect" class="object-select" onchange="changeActiveObject(this.value)"></select>
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand">
+        <span class="badge-snab">СНАБ</span>
+        <span>Снабжение — СтройМаркет</span>
+        <span id="syncDot" class="status-dot" title="База синхронизирована"></span>
+      </div>
+      <div style="font-size:11px; color:#94a3b8;" id="catalogCounter">Загрузка...</div>
     </div>
-    <button class="icon-btn" title="Новый объект" onclick="openNewObjectModal()">+</button>
-    <button class="icon-btn" title="Настройки подключения" onclick="switchTab('settings')">⚙️</button>
-  </div>
+    <div class="obj-bar">
+      <select id="activeObjSelect" class="obj-select" onchange="selectActiveObject(this.value)"></select>
+      <button class="icon-btn accent" onclick="openModal('newObjModal')" title="Новый объект">＋</button>
+      <button class="icon-btn" onclick="openSettings()" title="Настройки">⚙️</button>
+    </div>
+  </header>
 
-  <div class="container" id="appContent"></div>
+  <main class="container">
+    <section id="sec-catalog" class="section active">
+      <input type="search" id="searchInput" class="search-box" placeholder="🔍 Поиск по каталогу (саморез, профиль, бетон...)" oninput="handleSearch(this.value)">
+      <div id="catHeader" style="display:none; margin-bottom:10px;">
+        <button class="pill" onclick="backToCategories()">← Все 17 категорий</button>
+        <div id="currentCatTitle" style="font-size:16px; font-weight:800; margin-top:8px;"></div>
+      </div>
+      <div id="subcatPills" class="pill-row" style="display:none;"></div>
+      <div id="categoriesGrid" class="cat-grid"></div>
+      <div id="itemsList"></div>
+    </section>
+
+    <section id="sec-cart" class="section">
+      <div class="card-box">
+        <div style="font-size:12px; color:var(--muted);">Активный объект:</div>
+        <div id="cartObjTitle" style="font-size:15px; font-weight:800; margin-top:2px;">Не выбран</div>
+        <div id="cartObjForeman" style="font-size:12px; color:var(--muted); margin-top:2px;"></div>
+      </div>
+      <div id="cartItemsContainer"></div>
+      <div id="cartFooter" style="display:none; margin-top:12px;">
+        <div class="field">
+          <label>Комментарий к заявке (необязательно)</label>
+          <input type="text" id="orderNote" placeholder="Например: срочно на утро, выгрузка краном">
+        </div>
+        <button id="sendOrderBtn" class="btn-primary" onclick="submitOrder()">🚀 Отправить заявку в снабжение</button>
+        <button class="btn-dark" style="margin-top:8px; background:#475569;" onclick="copyOrderText()">📋 Скопировать текстом для Telegram</button>
+      </div>
+    </section>
+
+    <section id="sec-objects" class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:16px; font-weight:800;">Строительные объекты</div>
+        <button class="pill active" onclick="openModal('newObjModal')">+ Добавить</button>
+      </div>
+      <div id="objectsList"></div>
+    </section>
+
+    <section id="sec-orders" class="section">
+      <div style="font-size:16px; font-weight:800; margin-bottom:10px;">История отправленных заявок</div>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="sec-archive" class="section">
+      <div style="font-size:16px; font-weight:800; margin-bottom:10px;">Архив закрытых объектов</div>
+      <div id="archiveList"></div>
+    </section>
+  </main>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="catalog" onclick="switchTab('catalog')">
-      <span class="nav-icon">🧱</span>
-      <span>Каталог</span>
+    <button class="nav-btn active" data-tab="catalog" onclick="switchTab('catalog', this)">
+      <span class="ico">🧱</span><span>Каталог</span>
     </button>
-    <button class="nav-item" data-tab="cart" onclick="switchTab('cart')">
-      <span class="nav-icon">🛒</span>
-      <span>Корзина</span>
-      <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+    <button class="nav-btn" data-tab="cart" onclick="switchTab('cart', this)">
+      <span class="ico">🛒</span><span>Корзина</span>
+      <span id="cartBadge" class="cart-badge" style="display:none;">0</span>
     </button>
-    <button class="nav-item" data-tab="objects" onclick="switchTab('objects')">
-      <span class="nav-icon">🏗️</span>
-      <span>Объекты</span>
+    <button class="nav-btn" data-tab="objects" onclick="switchTab('objects', this)">
+      <span class="ico">🏗</span><span>Объекты</span>
     </button>
-    <button class="nav-item" data-tab="orders" onclick="switchTab('orders')">
-      <span class="nav-icon">📋</span>
-      <span>Заявки</span>
+    <button class="nav-btn" data-tab="orders" onclick="switchTab('orders', this)">
+      <span class="ico">📋</span><span>Заявки</span>
     </button>
-    <button class="nav-item" data-tab="archive" onclick="switchTab('archive')">
-      <span class="nav-icon">📦</span>
-      <span>Архив</span>
+    <button class="nav-btn" data-tab="archive" onclick="switchTab('archive', this)">
+      <span class="ico">📦</span><span>Архив</span>
     </button>
   </nav>
 
-  <div class="modal-backdrop" id="configModal">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <div class="modal-title" id="configModalTitle">Конфигуратор позиции</div>
-        <button class="icon-btn" onclick="closeModal('configModal')">✕</button>
-      </div>
-      <div id="configModalBody"></div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="objectModal">
-    <div class="modal-sheet">
-      <div class="modal-head">
+  <div id="newObjModal" class="modal-bg" onclick="if(event.target===this)closeModal('newObjModal')">
+    <div class="modal">
+      <div class="modal-hdr">
         <div class="modal-title">Новый строительный объект</div>
-        <button class="icon-btn" onclick="closeModal('objectModal')">✕</button>
+        <button class="close-btn" onclick="closeModal('newObjModal')">✕</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">Название объекта *</label>
-        <input type="text" id="newObjName" class="form-control" placeholder="Например: СТО на Философской или Склад #2" />
+      <div class="field">
+        <label>Название / Адрес объекта *</label>
+        <input type="text" id="newObjName" placeholder="ул. Рабочая, 15 (Реконструкция)">
       </div>
-      <div class="form-group">
-        <label class="form-label">Адрес доставки (Днепр / область) *</label>
-        <input type="text" id="newObjAddress" class="form-control" placeholder="г. Днепр, ул. Философская, 5" />
+      <div class="field">
+        <label>Ответственный прораб *</label>
+        <input type="text" id="newObjForeman" placeholder="Сергей (Прораб)">
       </div>
-      <div class="form-group">
-        <label class="form-label">Ответственный прораб</label>
-        <input type="text" id="newObjForeman" class="form-control" placeholder="Имя и телефон прораба" />
-      </div>
-      <button class="btn btn-block" onclick="createObject()">Создать объект</button>
+      <button class="btn-primary" onclick="createNewObject()">Создать объект</button>
     </div>
   </div>
 
-<script>
-  const APP_BUILD_VERSION = "v7_clean_cache";
-  const DEFAULT_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4l4XW/pub?gid=2096435079&single=true&output=csv";
+  <div id="configModal" class="modal-bg" onclick="if(event.target===this)closeModal('configModal')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <div class="modal-title" id="cfgTitle">Конфигуратор позиции</div>
+        <button class="close-btn" onclick="closeModal('configModal')">✕</button>
+      </div>
+      <div id="cfgBody"></div>
+      <button class="btn-primary" onclick="addConfiguredItem()">Добавить в корзину</button>
+    </div>
+  </div>
 
-  const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
+  <div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeModal('settingsModal')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <div class="modal-title">⚙️ Настройки и синхронизация</div>
+        <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>Make.com Custom Webhook URL (для листа «Заказы_Объектов»)</label>
+        <input type="url" id="setWebhookUrl" placeholder="https://hook.eu2.make.com/...">
+      </div>
+      <div class="field">
+        <label>CSV-ссылка «Каталог» (вшита по умолчанию)</label>
+        <input type="url" id="setCatalogUrl">
+      </div>
+      <div class="field">
+        <label>CSV-ссылка «Объекты» (вшита по умолчанию)</label>
+        <input type="url" id="setObjectsUrl">
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">💾 Сохранить и обновить базу</button>
+      <button class="btn-dark" style="margin-top:8px; background:#dc2626;" onclick="forceResetCache()">🔄 Сбросить кэш (принудительно)</button>
+      <div style="margin-top:12px; font-size:11px; color:var(--muted); line-height:1.4;">
+        💡 <b>PWA для iPhone:</b> откройте ссылку в Safari → кнопка «Поделиться» (квадрат со стрелкой вверх) → «На экран „Домой“».
+      </div>
+    </div>
+  </div>
 
-  function haptic(type = 'light') {
-    try { tg?.HapticFeedback?.impactOccurred(type); } catch(e) {}
-  }
+  <script>
+    const DEFAULT_CATALOG_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4l4XW/pub?gid=2096435079&single=true&output=csv";
+    const DEFAULT_OBJECTS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4lScS_YerlX4wHYCPm_1TqLhrRgXeKpdY4l4XW/pub?gid=101116422&single=true&output=csv";
 
-  // При обновлении версии принудительно сбрасываем старый кэш каталога и кривой ссылки на iPhone
-  if (localStorage.getItem('sv_build_ver') !== APP_BUILD_VERSION) {
-    localStorage.removeItem('sv_catalog');
-    let oldSet = JSON.parse(localStorage.getItem('sv_settings') || '{}');
-    oldSet.csvUrl = DEFAULT_CSV_URL;
-    localStorage.setItem('sv_settings', JSON.stringify(oldSet));
-    localStorage.setItem('sv_build_ver', APP_BUILD_VERSION);
-  }
+    const CATEGORIES_17 = [
+      { name: "Кровля и фасад", icon: "🏠", cfg: "roof" },
+      { name: "Металлопрокат", icon: "🔩", cfg: "metal" },
+      { name: "Бетон и ЖБИ", icon: "🏗️", cfg: "concrete" },
+      { name: "Пиломатериалы", icon: "🪵", cfg: "wood" },
+      { name: "Двери и окна", icon: "🚪", cfg: "doors" },
+      { name: "Общестроительные материалы", icon: "🧱" },
+      { name: "Сухие смеси и штукатурки", icon: "🪣" },
+      { name: "Гипсокартон и комплектующие", icon: "📐" },
+      { name: "Утеплитель и изоляция", icon: "🧶" },
+      { name: "Лакокрасочные материалы", icon: "🎨" },
+      { name: "Сантехника и отопление", icon: "🚰" },
+      { name: "Электрика и освещение", icon: "⚡" },
+      { name: "Напольные покрытия и плитка", icon: "🔲" },
+      { name: "Инструмент и расходники", icon: "🛠️" },
+      { name: "Крепеж и метизы", icon: "⚙️" },
+      { name: "Хозтовары и СИЗ", icon: "🧤" },
+      { name: "Спецтехника и вывоз мусора", icon: "🚛", cfg: "machinery" }
+    ];
 
-  const CATEGORIES = [
-    { id: 1, name: 'Общестрой и кладка', icon: '🧱', smartType: 'standard' },
-    { id: 2, name: 'Сухие смеси и штукатурка', icon: '🥡', smartType: 'standard' },
-    { id: 3, name: 'Бетон, растворы и ЖБИ', icon: '🚛', smartType: 'concrete', smartLabel: 'Конфигуратор марки' },
-    { id: 4, name: 'Металлопрокат и арматура', icon: '🏗️', smartType: 'metal', smartLabel: 'Конфигуратор сечения' },
-    { id: 5, name: 'Профлист, кровля и фасады', icon: '🏠', smartType: 'proflist', smartLabel: 'Конфигуратор RAL/длины' },
-    { id: 6, name: 'Пиломатериалы и ОСБ', icon: '🪵', smartType: 'wood', smartLabel: 'Конфигуратор размеров' },
-    { id: 7, name: 'Гипсокартон и профили', icon: '📐', smartType: 'standard' },
-    { id: 8, name: 'Утеплители и гидроизоляция', icon: '🧶', smartType: 'standard' },
-    { id: 9, name: 'Сантехника и отопление', icon: '🚰', smartType: 'standard' },
-    { id: 10, name: 'Электрика и освещение', icon: '⚡', smartType: 'standard' },
-    { id: 11, name: 'Отделка, краски и плёнки', icon: '🎨', smartType: 'standard' },
-    { id: 12, name: 'Плитка и напольные покрытия', icon: '🔲', smartType: 'standard' },
-    { id: 13, name: 'Двери, ворота и окна', icon: '🚪', smartType: 'doors', smartLabel: 'Конфигуратор проёма' },
-    { id: 14, name: 'Вентиляция и кондиционирование', icon: '🌀', smartType: 'standard' },
-    { id: 15, name: 'Крепеж и метизы', icon: '🔩', smartType: 'standard' },
-    { id: 16, name: 'Расходники и инструмент', icon: '🛠️', smartType: 'standard' },
-    { id: 17, name: 'Спецтехника и вывоз мусора', icon: '🚜', smartType: 'machinery', smartLabel: 'Заказ техники/рейса' }
-  ];
+    let state = {
+      catalogUrl: localStorage.getItem("sm_cat_url") || DEFAULT_CATALOG_CSV,
+      objectsUrl: localStorage.getItem("sm_obj_url") || DEFAULT_OBJECTS_CSV,
+      webhookUrl: localStorage.getItem("sm_webhook_url") || "",
+      catalog: JSON.parse(localStorage.getItem("sm_catalog_cache") || "[]"),
+      objects: JSON.parse(localStorage.getItem("sm_objects_cache") || "[]"),
+      activeObjId: localStorage.getItem("sm_active_obj") || "",
+      cart: JSON.parse(localStorage.getItem("sm_cart") || "[]"),
+      orders: JSON.parse(localStorage.getItem("sm_orders") || "[]"),
+      currentCategory: null,
+      currentSubcat: "Все",
+      cfgContext: null
+    };
 
-  let savedSettings = JSON.parse(localStorage.getItem('sv_settings') || '{}');
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.style.display = "none", 2600);
+    }
 
-  let state = {
-    tab: 'catalog',
-    selectedCategory: null,
-    selectedSubcategory: 'Все',
-    searchQuery: '',
-    settings: {
-      csvUrl: savedSettings.csvUrl || DEFAULT_CSV_URL,
-      webhookUrl: savedSettings.webhookUrl || ''
-    },
-    objects: JSON.parse(localStorage.getItem('sv_objects') || 'null') || [
-      { id: 'obj_1', name: 'Объект №1 (Днепр)', address: 'г. Днепр, ул. Философская, 5', foreman: '', status: 'active' }
-    ],
-    activeObjectId: localStorage.getItem('sv_active_obj') || 'obj_1',
-    cart: JSON.parse(localStorage.getItem('sv_cart') || '[]'),
-    orders: JSON.parse(localStorage.getItem('sv_orders') || '[]'),
-    catalogItems: JSON.parse(localStorage.getItem('sv_catalog') || '[]')
-  };
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ",") { row.push(cur.trim()); cur = ""; }
+          else if (ch === "
+" || (ch === "" && next === "
+")) {
+            if (ch === "") i++;
+            row.push(cur.trim());
+            if (row.some(c => c !== "")) rows.push(row);
+            row = []; cur = "";
+          } else cur += ch;
+        }
+      }
+      if (cur !== "" || row.length) {
+        row.push(cur.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+      return rows;
+    }
 
-  function normStr(s) {
-    return String(s || '').toLowerCase().replace(/ё/g, 'е').trim();
-  }
+    async function syncAllData(silent = false) {
+      try {
+        const ts = Date.now();
+        const [catRes, objRes] = await Promise.all([
+          fetch(state.catalogUrl + "&_t=" + ts),
+          fetch(state.objectsUrl + "&_t=" + ts)
+        ]);
+        if (catRes.ok) {
+          const rows = parseCSV(await catRes.text());
+          const parsed = rows.slice(1).filter(r => r[3]).map(r => ({
+            id: r[0] || "",
+            category: r[1] || "Прочее",
+            subcat: r[2] || "Основное",
+            name: r[3],
+            unit: r[4] || "шт."
+          }));
+          if (parsed.length) {
+            state.catalog = parsed;
+            localStorage.setItem("sm_catalog_cache", JSON.stringify(parsed));
+          }
+        }
+        if (objRes.ok) {
+          const rows = parseCSV(await objRes.text());
+          const remoteObjs = rows.slice(1).filter(r => r[0] && r[1]).map(r => ({
+            id: r[0],
+            name: r[1],
+            foreman: r[2] || "Не указан",
+            status: r[3] || "В работе",
+            dateOpen: r[4] || "",
+            dateClose: r[5] || "",
+            totalCost: r[6] || "0"
+          }));
+          const localOnly = state.objects.filter(o => o.isLocal && !remoteObjs.some(ro => ro.id === o.id));
+          state.objects = [...remoteObjs, ...localOnly];
+          localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
+        }
+        if (!state.activeObjId && state.objects.length) {
+          const active = state.objects.find(o => o.status !== "Закрыт") || state.objects[0];
+          state.activeObjId = active.id;
+          localStorage.setItem("sm_active_obj", state.activeObjId);
+        }
+        renderAll();
+        if (!silent) showToast("✅ База обновлена (" + state.catalog.length + " поз.)");
+      } catch (e) {
+        console.error(e);
+        renderAll();
+        if (!silent) showToast("⚠️ Офлайн-режим (кэш)");
+      }
+    }
 
-  function saveState() {
-    localStorage.setItem('sv_settings', JSON.stringify(state.settings));
-    localStorage.setItem('sv_objects', JSON.stringify(state.objects));
-    localStorage.setItem('sv_active_obj', state.activeObjectId);
-    localStorage.setItem('sv_cart', JSON.stringify(state.cart));
-    localStorage.setItem('sv_orders', JSON.stringify(state.orders));
-    localStorage.setItem('sv_catalog', JSON.stringify(state.catalogItems));
-    renderTopBar();
-    updateCartBadge();
-  }
+    function renderAll() {
+      document.getElementById("catalogCounter").textContent = state.catalog.length + " поз.";
+      renderObjectsSelect();
+      renderCategoriesOrItems();
+      renderCart();
+      renderObjectsPage();
+      renderOrdersPage();
+    }
 
-  async function syncCatalogFromCSV(manual = false) {
-    const urlToFetch = state.settings.csvUrl || DEFAULT_CSV_URL;
-    try {
-      const urlWithCacheBust = urlToFetch + (urlToFetch.includes('?') ? '&_t=' : '?_t=') + Date.now();
-      const res = await fetch(urlWithCacheBust, { cache: 'no-store' });
-      const text = await res.text();
+    function renderObjectsSelect() {
+      const sel = document.getElementById("activeObjSelect");
+      const activeObjs = state.objects.filter(o => o.status !== "Закрыт");
+      if (!activeObjs.length) {
+        sel.innerHTML = '<option value="">+ Создайте первый объект</option>';
+        return;
+      }
+      sel.innerHTML = activeObjs.map(o =>
+        `<option value="${o.id}" ${o.id === state.activeObjId ? "selected" : ""}>${o.id} • ${o.name}</option>`
+      ).join("");
+      if (!activeObjs.some(o => o.id === state.activeObjId)) {
+        state.activeObjId = activeObjs[0].id;
+        localStorage.setItem("sm_active_obj", state.activeObjId);
+      }
+    }
 
-      if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
-        if (manual) alert('Google вернул HTML вместо CSV. Проверьте, что выбрана публикация в формате CSV.');
+    function selectActiveObject(id) {
+      state.activeObjId = id;
+      localStorage.setItem("sm_active_obj", id);
+      renderCart();
+      showToast("Объект переключен");
+    }
+
+    function renderCategoriesOrItems() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("categoriesGrid");
+      const list = document.getElementById("itemsList");
+      const hdr = document.getElementById("catHeader");
+      const pills = document.getElementById("subcatPills");
+
+      if (q.length >= 2) {
+        grid.style.display = "none"; hdr.style.display = "none"; pills.style.display = "none";
+        const found = state.catalog.filter(i => i.name.toLowerCase().includes(q) || i.subcat.toLowerCase().includes(q));
+        list.innerHTML = found.length
+          ? found.map(item => renderItemCard(item)).join("")
+          : '<div class="card-box" style="text-align:center;color:var(--muted);">Ничего не найдено</div>';
         return;
       }
 
-      const rows = parseCSV(text);
-      if (rows.length > 1) {
-        // Автоматически определяем колонки по первой строке (шапке)
-        const header = rows[0].map(h => normStr(h));
-        let colCat = header.findIndex(h => h === 'категория' || h.includes('категор'));
-        let colSub = header.findIndex(h => h.includes('подкатегор'));
-        let colName = header.findIndex(h => h.includes('наименован') || h.includes('товар') || h.includes('назван'));
-        let colUnit = header.findIndex(h => h.includes('ед') || h.includes('изм'));
-
-        if (colCat === -1) colCat = 1;
-        if (colSub === -1) colSub = 2;
-        if (colName === -1) colName = 3;
-        if (colUnit === -1) colUnit = 4;
-
-        const parsed = rows.slice(1)
-          .filter(r => (r[colName] && r[colName].trim()) || (r[colSub] && r[colSub].trim()))
-          .map((r, idx) => ({
-            id: (r[0] || ('csv_' + idx)).trim(),
-            category: (r[colCat] || '').trim(),
-            subcategory: (r[colSub] || '').trim(),
-            name: (r[colName] || r[colSub] || '').trim(),
-            unit: (r[colUnit] || 'шт').trim()
-          }));
-
-        state.catalogItems = parsed;
-        saveState();
-        if (manual) alert(`Синхронизировано позиций из таблицы: ${parsed.length}`);
-        if (state.tab === 'catalog') {
-          if (state.selectedCategory || state.searchQuery) render();
-          else updateCatalogResults();
-        } else if (state.tab === 'settings') {
-          render();
-        }
-      }
-    } catch (err) {
-      if (manual) alert('Ошибка сети при загрузке CSV из Google Таблицы.');
-    }
-  }
-
-  function parseCSV(str) {
-    const firstLine = str.split(/\r?\n/)[0] || '';
-    const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
-    const arr = [];
-    let quote = false;
-    let row = 0, col = 0;
-    for (let c = 0; c < str.length; c++) {
-      let cc = str[c], nc = str[c+1];
-      arr[row] = arr[row] || [];
-      arr[row][col] = arr[row][col] || '';
-      if (cc === '"' && quote && nc === '"') { arr[row][col] += cc; ++c; continue; }
-      if (cc === '"') { quote = !quote; continue; }
-      if (cc === sep && !quote) { ++col; continue; }
-      if (cc === '\r' && nc === '\n' && !quote) { ++row; col = 0; ++c; continue; }
-      if (cc === '\n' && !quote) { ++row; col = 0; continue; }
-      arr[row][col] += cc;
-    }
-    return arr;
-  }
-
-  function renderTopBar() {
-    const sel = document.getElementById('activeObjectSelect');
-    const activeObjs = state.objects.filter(o => o.status === 'active');
-    if (activeObjs.length === 0) {
-      sel.innerHTML = `<option value="">Нет активных объектов (+)</option>`;
-      return;
-    }
-    if (!activeObjs.some(o => o.id === state.activeObjectId)) {
-      state.activeObjectId = activeObjs[0].id;
-    }
-    sel.innerHTML = activeObjs.map(o =>
-      `<option value="${o.id}" ${o.id === state.activeObjectId ? 'selected' : ''}>${o.name}</option>`
-    ).join('');
-  }
-
-  function changeActiveObject(id) {
-    state.activeObjectId = id;
-    haptic('medium');
-    saveState();
-    render();
-  }
-
-  function updateCartBadge() {
-    const badge = document.getElementById('cartBadge');
-    const objCart = state.cart.filter(i => i.objectId === state.activeObjectId);
-    if (objCart.length > 0) {
-      badge.style.display = 'inline-block';
-      badge.textContent = objCart.length;
-    } else {
-      badge.style.display = 'none';
-    }
-  }
-
-  function switchTab(tab) {
-    haptic('light');
-    state.tab = tab;
-    if (tab !== 'catalog') {
-      state.selectedCategory = null;
-      state.selectedSubcategory = 'Все';
-    }
-    document.querySelectorAll('.nav-item').forEach(el => {
-      el.classList.toggle('active', el.dataset.tab === tab);
-    });
-    render();
-  }
-
-  function render() {
-    const root = document.getElementById('appContent');
-    if (state.tab === 'catalog') renderCatalog(root);
-    else if (state.tab === 'cart') renderCart(root);
-    else if (state.tab === 'objects') renderObjects(root);
-    else if (state.tab === 'orders') renderOrders(root);
-    else if (state.tab === 'archive') renderArchive(root);
-    else if (state.tab === 'settings') renderSettings(root);
-  }
-
-  function matchesCategory(itemCategory, cat) {
-    const itemCatNorm = normStr(itemCategory);
-    const catNameNorm = normStr(cat.name);
-    const catNumMatch = itemCatNorm.match(/^(\d+)[\.\s\-]/);
-    if (catNumMatch) {
-      return parseInt(catNumMatch[1], 10) === cat.id;
-    }
-    const cleanItemCat = itemCatNorm.replace(/^\d+[\.\s\-]*/, '');
-    return cleanItemCat === catNameNorm || itemCatNorm.includes(catNameNorm.slice(0, 7));
-  }
-
-  function getFilteredItems() {
-    const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
-    const q = normStr(state.searchQuery);
-
-    return state.catalogItems.filter(item => {
-      const itemCatNorm = normStr(item.category);
-      const itemSubNorm = normStr(item.subcategory);
-      const itemNameNorm = normStr(item.name);
-
-      const matchQuery = !q || itemNameNorm.includes(q) || itemSubNorm.includes(q) || itemCatNorm.includes(q);
-      const matchCat = !cat || matchesCategory(item.category, cat);
-
-      let matchSub = true;
-      if (cat && state.selectedSubcategory && state.selectedSubcategory !== 'Все') {
-        matchSub = item.subcategory === state.selectedSubcategory;
+      if (!state.currentCategory) {
+        hdr.style.display = "none"; pills.style.display = "none"; list.innerHTML = "";
+        grid.style.display = "grid";
+        grid.innerHTML = CATEGORIES_17.map(c => {
+          const cnt = state.catalog.filter(i => i.category.toLowerCase().includes(c.name.toLowerCase().slice(0, 7))).length;
+          return `<div class="cat-card" onclick="openCategory('${c.name}', '${c.cfg || ""}')">
+            <div class="cat-icon">${c.icon}</div>
+            <div class="cat-title">${c.name}</div>
+            <div class="cat-meta">${cnt ? cnt + " поз. в базе" : (c.cfg ? "Умный конфигуратор" : "Открыть раздел")}</div>
+          </div>`;
+        }).join("");
+        return;
       }
 
-      return matchQuery && matchCat && matchSub;
-    });
-  }
+      grid.style.display = "none"; hdr.style.display = "block";
+      document.getElementById("currentCatTitle").textContent = state.currentCategory.name;
+      const catItems = state.catalog.filter(i =>
+        i.category.toLowerCase().includes(state.currentCategory.name.toLowerCase().slice(0, 7))
+      );
+      const subcats = ["Все", ...new Set(catItems.map(i => i.subcat).filter(Boolean))];
+      pills.style.display = subcats.length > 1 ? "flex" : "none";
+      pills.innerHTML = subcats.map(s =>
+        `<button class="pill ${state.currentSubcat === s ? "active" : ""}" onclick="setSubcat('${s}')">${s}</button>`
+      ).join("");
 
-  function renderItemsListHTML(items) {
-    if (items.length === 0) {
-      return `
-        <div class="empty-state">
-          ${state.catalogItems.length === 0
-            ? 'Загрузка прайса из Google Таблицы... Или добавьте любую позицию через конфигуратор выше.'
-            : 'По вашему запросу совпадений нет. Соберите нужную позицию через кнопку выше.'}
+      let html = "";
+      if (state.currentCategory.cfg) {
+        html += `<div class="card-box" style="background:#fff7ed;border-color:#fdba74;display:flex;justify-content:space-between;align-items:center;">
+          <div><div style="font-weight:800;font-size:14px;">⚡ Умный конфигуратор</div>
+          <div style="font-size:12px;color:var(--muted);">Точный расчёт размеров, марок или техники</div></div>
+          <button class="add-btn" onclick="openConfigurator('${state.currentCategory.cfg}')">Открыть</button>
+        </div>`;
+      }
+      const filtered = state.currentSubcat === "Все" ? catItems : catItems.filter(i => i.subcat === state.currentSubcat);
+      html += filtered.length
+        ? filtered.map(item => renderItemCard(item)).join("")
+        : (!state.currentCategory.cfg ? '<div class="card-box" style="text-align:center;color:var(--muted);">Позиции для этой категории скоро появятся в таблице</div>' : "");
+      list.innerHTML = html;
+    }
+
+    function renderItemCard(item) {
+      const safeName = item.name.replace(/'/g, "\'");
+      const safeCat = item.category.replace(/'/g, "\'");
+      return `<div class="item-card">
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-sub">${item.subcat} • ед. изм: <b>${item.unit}</b></div>
         </div>
-      `;
+        <button class="add-btn" onclick="addToCart('${safeCat}', '${safeName}', 1, '${item.unit}')">+ В корзину</button>
+      </div>`;
     }
-    return `
-      <div style="font-size:13px; font-weight:700; color:var(--hint); margin: 12px 0 8px;">
-        Позиции из справочника (${items.length}):
-      </div>
-      ${items.map(item => `
+
+    function openCategory(name, cfg) {
+      state.currentCategory = { name, cfg };
+      state.currentSubcat = "Все";
+      renderCategoriesOrItems();
+    }
+    function backToCategories() { state.currentCategory = null; renderCategoriesOrItems(); }
+    function setSubcat(s) { state.currentSubcat = s; renderCategoriesOrItems(); }
+    function handleSearch() { renderCategoriesOrItems(); }
+
+    function openConfigurator(type) {
+      state.cfgContext = type;
+      const body = document.getElementById("cfgBody");
+      const titles = {
+        roof: "Профлист / Металлочерепица", metal: "Металлопрокат", concrete: "Бетон и раствор",
+        wood: "Пиломатериалы", doors: "Двери и окна", machinery: "Спецтехника и вывоз мусора"
+      };
+      document.getElementById("cfgTitle").textContent = titles[type] || "Конфигуратор";
+
+      if (type === "roof") {
+        body.innerHTML = `
+          <div class="field"><label>Профиль / Тип</label><select id="c_type"><option>Профнастил ПК-20</option><option>Профнастил С-8</option><option>Профнастил Н-44</option><option>Металлочерепица Монтеррей</option></select></div>
+          <div class="field"><label>Толщина и покрытие (RAL)</label><input id="c_spec" value="0.45 мм, RAL 7024 (графит матовый)"></div>
+          <div class="field"><label>Длина листа (м) и кол-во листов</label><div style="display:flex;gap:8px;"><input id="c_len" type="number" step="0.1" value="2.5" placeholder="Длина, м"><input id="c_qty" type="number" value="10" placeholder="Листов"></div></div>`;
+      } else if (type === "metal") {
+        body.innerHTML = `
+          <div class="field"><label>Вид проката</label><select id="c_type"><option>Арматура А500С</option><option>Труба профильная</option><option>Уголок равнополочный</option><option>Швеллер / Двутавр</option><option>Лист г/к</option></select></div>
+          <div class="field"><label>Сечение / Диаметр</label><input id="c_spec" placeholder="Например: Ø12 мм или 40х20х2 мм"></div>
+          <div class="field"><label>Количество и единица</label><div style="display:flex;gap:8px;"><input id="c_qty" type="number" value="60"><select id="c_unit"><option value="м.п.">м.п.</option><option value="т">т</option><option value="шт.">шт.</option></select></div></div>`;
+      } else if (type === "concrete") {
+        body.innerHTML = `
+          <div class="field"><label>Марка бетона / раствора</label><select id="c_type"><option>Бетон В15 (М200) П3/П4</option><option>Бетон В20 (М250) П3/П4</option><option>Бетон В25 (М300) П3/П4</option><option>Бетон В30 (М400) П4</option><option>Раствор кладочный М150</option></select></div>
+          <div class="field"><label>Подача / Миксер</label><input id="c_spec" value="Автобетоносмеситель, лоток 3м"></div>
+          <div class="field"><label>Объем (м³)</label><input id="c_qty" type="number" step="0.5" value="7"></div>`;
+      } else if (type === "wood") {
+        body.innerHTML = `
+          <div class="field"><label>Вид пиломатериала</label><select id="c_type"><option>Доска обрезная</option><option>Брус строительный</option><option>Рейка монтажная</option><option>ОСБ-3 (OSB) плита</option></select></div>
+          <div class="field"><label>Сечение и длина</label><input id="c_spec" placeholder="Например: 50х150х4500 мм (сосна)"></div>
+          <div class="field"><label>Количество и ед. изм.</label><div style="display:flex;gap:8px;"><input id="c_qty" type="number" step="0.1" value="2"><select id="c_unit"><option value="м³">м³</option><option value="шт.">шт.</option><option value="лист">лист</option></select></div></div>`;
+      } else if (type === "doors") {
+        body.innerHTML = `
+          <div class="field"><label>Тип изделия</label><select id="c_type"><option>Дверь межкомнатная (комплект)</option><option>Дверь входная металлическая</option><option>Окно ПВХ (энергосберегающее)</option></select></div>
+          <div class="field"><label>Размер (ШхВ), открывание, фурнитура</label><input id="c_spec" placeholder="Например: 900х2000 мм, левая, добор 400 мм, черная фурнитура"></div>
+          <div class="field"><label>Количество (компл.)</label><input id="c_qty" type="number" value="1"></div>`;
+      } else {
+        body.innerHTML = `
+          <div class="field"><label>Техника / Услуга</label><select id="c_type"><option>Вывоз строймусора (КамАЗ / ЗИЛ)</option><option>Экскаватор-погрузчик (JCB)</option><option>Автокран 25т</option><option>Манипулятор (доставка/разгрузка)</option></select></div>
+          <div class="field"><label>Условия (смена / ходка / мешки)</label><input id="c_spec" placeholder="Например: 1 ходка с погрузкой грузчиками"></div>
+          <div class="field"><label>Количество (рейсов / часов)</label><input id="c_qty" type="number" value="1"></div>`;
+      }
+      openModal("configModal");
+    }
+
+    function addConfiguredItem() {
+      const t = state.cfgContext;
+      const type = document.getElementById("c_type").value;
+      const spec = document.getElementById("c_spec").value.trim();
+      const qty = parseFloat(document.getElementById("c_qty").value) || 1;
+      let name = `${type}${spec ? " (" + spec + ")" : ""}`;
+      let unit = "шт.";
+      if (t === "roof") {
+        const len = parseFloat(document.getElementById("c_len").value) || 1;
+        name = `${type}, L=${len}м (${qty} лист.) ${spec}`;
+        unit = "лист";
+      } else if (t === "concrete") unit = "м³";
+      else if (t === "doors") unit = "компл.";
+      else if (t === "machinery") unit = "рейс/ч";
+      else if (document.getElementById("c_unit")) unit = document.getElementById("c_unit").value;
+
+      addToCart(state.currentCategory.name, name, qty, unit);
+      closeModal("configModal");
+    }
+
+    function addToCart(category, name, qty, unit) {
+      const existing = state.cart.find(i => i.name === name && i.unit === unit);
+      if (existing) existing.qty = +(existing.qty + qty).toFixed(2);
+      else state.cart.push({ category, name, qty, unit });
+      saveCart();
+      showToast("✅ Добавлено в корзину");
+    }
+
+    function updateCartQty(idx, delta) {
+      state.cart[idx].qty = +(state.cart[idx].qty + delta).toFixed(2);
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveCart();
+    }
+
+    function setCartQtyDirect(idx, val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) state.cart.splice(idx, 1);
+      else state.cart[idx].qty = num;
+      saveCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem("sm_cart", JSON.stringify(state.cart));
+      renderCart();
+    }
+
+    function renderCart() {
+      const badge = document.getElementById("cartBadge");
+      badge.style.display = state.cart.length ? "inline-block" : "none";
+      badge.textContent = state.cart.length;
+
+      const obj = state.objects.find(o => o.id === state.activeObjId);
+      document.getElementById("cartObjTitle").textContent = obj ? `${obj.id} — ${obj.name}` : "Объект не выбран";
+      document.getElementById("cartObjForeman").textContent = obj ? `Прораб: ${obj.foreman}` : "";
+
+      const box = document.getElementById("cartItemsContainer");
+      const footer = document.getElementById("cartFooter");
+      if (!state.cart.length) {
+        box.innerHTML = '<div class="card-box" style="text-align:center;color:var(--muted);padding:28px;">Корзина пуста. Выберите материалы в каталоге.</div>';
+        footer.style.display = "none";
+        return;
+      }
+      footer.style.display = "block";
+      box.innerHTML = state.cart.map((item, idx) => `
         <div class="item-card">
           <div class="item-info">
-            ${item.subcategory ? `<div class="item-sub">${escapeHtmlText(item.subcategory)}</div>` : ''}
-            <div class="item-title">${escapeHtmlText(item.name)}</div>
-            <div class="item-meta">Ед. изм: <b>${escapeHtmlText(item.unit)}</b> • ${escapeHtmlText(item.category)}</div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-sub">${item.category} • <b>${item.unit}</b></div>
           </div>
-          <button class="btn" onclick="quickAddById('${item.id}')">+ В корзину</button>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="updateCartQty(${idx}, -1)">−</button>
+            <input type="number" step="any" value="${item.qty}" onchange="setCartQtyDirect(${idx}, this.value)" style="width:56px;text-align:center;padding:5px;border:1px solid var(--border);border-radius:8px;font-weight:700;">
+            <button class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+          </div>
         </div>
-      `).join('')}
-    `;
-  }
-
-  function renderCatalog(root) {
-    const cat = CATEGORIES.find(c => c.id === state.selectedCategory);
-
-    let subcatsHTML = '';
-    if (cat) {
-      const catItems = state.catalogItems.filter(item => matchesCategory(item.category, cat));
-      const subcats = ['Все', ...new Set(catItems.map(i => i.subcategory).filter(Boolean))];
-      if (subcats.length > 1) {
-        subcatsHTML = `
-          <div class="subcat-bar">
-            ${subcats.map(sc => `
-              <button class="subcat-chip ${state.selectedSubcategory === sc ? 'active' : ''}"
-                onclick="selectSubcategory('${sc.replace(/'/g, "\\'")}')">${escapeHtmlText(sc)}</button>
-            `).join('')}
-          </div>
-        `;
-      }
+      `).join("");
     }
 
-    root.innerHTML = `
-      <div style="display:flex; gap:8px; margin-bottom:10px;">
-        ${cat ? `<button class="btn btn-secondary" onclick="backToCategories()">← Категории</button>` : ''}
-        <input type="search" id="catalogSearchInput" class="search-box" style="margin:0; flex:1;"
-          placeholder="${cat ? '🔍 Поиск внутри категории...' : '🔍 Поиск по всем ' + state.catalogItems.length + ' товарам...'}"
-          value="${escapeHtmlText(state.searchQuery)}" oninput="onSearchInput(this.value)" />
-      </div>
+    function createNewObject() {
+      const name = document.getElementById("newObjName").value.trim();
+      const foreman = document.getElementById("newObjForeman").value.trim() || "Прораб";
+      if (!name) return showToast("⚠️ Укажите адрес объекта");
+      const nextNum = String(state.objects.length + 1).padStart(3, "0");
+      const newObj = {
+        id: "OBJ-" + nextNum,
+        name,
+        foreman,
+        status: "В работе",
+        dateOpen: new Date().toLocaleDateString("ru-RU"),
+        isLocal: true
+      };
+      state.objects.unshift(newObj);
+      state.activeObjId = newObj.id;
+      localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
+      localStorage.setItem("sm_active_obj", newObj.id);
+      document.getElementById("newObjName").value = "";
+      document.getElementById("newObjForeman").value = "";
+      closeModal("newObjModal");
+      renderAll();
+      showToast("✅ Объект " + newObj.id + " создан");
+    }
 
-      ${cat ? `
-        <div class="section-title">
-          <span>${cat.icon} ${cat.name}</span>
-        </div>
-        ${subcatsHTML}
-        <div class="obj-card" style="border-color: var(--accent); background: var(--accent-soft);">
-          <div style="font-weight:800; font-size:14px; margin-bottom:4px;">
-            ${cat.smartType !== 'standard' ? '⚙️ Умный конфигуратор позиции' : '✍️ Быстрое добавление позиции в заявку'}
-          </div>
-          <div style="font-size:12px; color:var(--hint); margin-bottom:10px;">
-            Укажите точные параметры, размеры и количество, если позиции нет в списке ниже
-          </div>
-          <button class="btn btn-block" onclick="openConfigurator(${cat.id})">
-            + Собрать позицию (${cat.name})
-          </button>
-        </div>
-      ` : ''}
+    function toggleArchiveObject(id) {
+      const obj = state.objects.find(o => o.id === id);
+      if (!obj) return;
+      obj.status = obj.status === "Закрыт" ? "В работе" : "Закрыт";
+      localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
+      renderAll();
+      showToast(obj.status === "Закрыт" ? "📦 Объект перенесён в архив" : "🏗 Объект возвращён в работу");
+    }
 
-      <div id="catalogDynamicArea"></div>
-    `;
-
-    updateCatalogResults();
-  }
-
-  function updateCatalogResults() {
-    const area = document.getElementById('catalogDynamicArea');
-    if (!area) return;
-
-    if (!state.selectedCategory && !state.searchQuery.trim()) {
-      area.innerHTML = `
-        <div class="section-title" style="margin-top:4px;">
-          <span>Строительный каталог</span>
-          <span class="pill">База: ${state.catalogItems.length}</span>
-        </div>
-        <div class="cat-grid">
-          ${CATEGORIES.map(c => {
-            const cnt = state.catalogItems.filter(item => matchesCategory(item.category, c)).length;
-            return `
-              <div class="cat-card" onclick="openCategory(${c.id})">
-                <div class="cat-top">
-                  <span class="cat-icon">${c.icon}</span>
-                  ${cnt > 0 ? `<span class="cat-count">${cnt}</span>` : ''}
-                </div>
-                <div class="cat-name">${c.name}</div>
-                ${c.smartLabel ? `<div class="cat-badge-smart">⚙️ ${c.smartLabel}</div>` : ''}
+    function renderObjectsPage() {
+      const active = state.objects.filter(o => o.status !== "Закрыт");
+      const archived = state.objects.filter(o => o.status === "Закрыт");
+      document.getElementById("objectsList").innerHTML = active.length
+        ? active.map(o => `
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:var(--primary);">${o.id} • ${o.status}</div>
+                <div style="font-size:15px;font-weight:800;margin-top:2px;">${o.name}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;">Прораб: ${o.foreman}</div>
               </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-    } else {
-      const matched = getFilteredItems();
-      area.innerHTML = renderItemsListHTML(matched);
-    }
-  }
-
-  function openCategory(id) {
-    haptic('light');
-    state.selectedCategory = id;
-    state.selectedSubcategory = 'Все';
-    render();
-  }
-
-  function selectSubcategory(sc) {
-    haptic('light');
-    state.selectedSubcategory = sc;
-    render();
-  }
-
-  function backToCategories() {
-    state.selectedCategory = null;
-    state.selectedSubcategory = 'Все';
-    state.searchQuery = '';
-    render();
-  }
-
-  function onSearchInput(val) {
-    state.searchQuery = val;
-    updateCatalogResults();
-  }
-
-  function quickAddById(itemId) {
-    const item = state.catalogItems.find(i => i.id === itemId);
-    if (!item) return;
-    addToCart({
-      category: item.category,
-      name: item.name,
-      qty: 1,
-      unit: item.unit
-    });
-  }
-
-  function openConfigurator(catId, presetName = '') {
-    haptic('medium');
-    const cat = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
-    document.getElementById('configModalTitle').textContent = `${cat.icon} ${cat.name}`;
-    const body = document.getElementById('configModalBody');
-
-    let specificFields = '';
-
-    if (cat.smartType === 'proflist') {
-      specificFields = `
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Марка профиля</label>
-            <select id="cfg_model" class="form-control">
-              <option value="Профлист Н-75 (несущий)">Н-75 (несущий)</option>
-              <option value="Профлист Н-60">Н-60</option>
-              <option value="Профлист ПК-44">ПК-44 (кровельный)</option>
-              <option value="Профлист ПК-20">ПК-20 (кровельный)</option>
-              <option value="Профлист ПС-10">ПС-10 (стеновой)</option>
-              <option value="Профлист ПС-8">ПС-8 (стеновой)</option>
-              <option value="Металлочерепица">Металлочерепица</option>
-              <option value="Доборные элементы (коньки/планки)">Доборные элементы</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Толщина металла</label>
-            <select id="cfg_thick" class="form-control">
-              <option value="0.45 мм">0.45 мм</option>
-              <option value="0.50 мм" selected>0.50 мм</option>
-              <option value="0.65 мм">0.65 мм</option>
-              <option value="0.70 мм">0.70 мм</option>
-              <option value="0.80 мм">0.80 мм</option>
-            </select>
-          </div>
-        </div>
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Покрытие и цвет RAL</label>
-            <input type="text" id="cfg_ral" class="form-control" placeholder="Цинк / RAL 7024 мат / RAL 8017" value="Цинк / RAL 7024" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Длина листа (м)</label>
-            <input type="text" id="cfg_len" class="form-control" placeholder="Например: 6.0 м (или пог.м)" />
-          </div>
-        </div>
-      `;
-    } else if (cat.smartType === 'metal') {
-      specificFields = `
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Вид проката</label>
-            <select id="cfg_model" class="form-control">
-              <option value="Арматура А500С">Арматура А500С</option>
-              <option value="Труба профильная">Труба профильная</option>
-              <option value="Швеллер">Швеллер</option>
-              <option value="Двутавр (балка)">Двутавр (балка)</option>
-              <option value="Уголок стальной">Уголок стальной</option>
-              <option value="Лист г/к или х/к">Лист стальной</option>
-              <option value="Сетка кладочная/дорожная">Сетка кладочная</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Диаметр / Сечение</label>
-            <input type="text" id="cfg_size" class="form-control" placeholder="ф12 / 40х20х2 / №16" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Длина хлыста и порезка</label>
-          <input type="text" id="cfg_cut" class="form-control" placeholder="Хлысты по 6 м или порезка в размер" />
-        </div>
-      `;
-    } else if (cat.smartType === 'concrete') {
-      specificFields = `
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Марка бетона / раствора</label>
-            <select id="cfg_model" class="form-control">
-              <option value="Бетон М100 (В7.5)">Бетон М100 (В7.5)</option>
-              <option value="Бетон М150 (В12.5)">Бетон М150 (В12.5)</option>
-              <option value="Бетон М200 (В15)">Бетон М200 (В15)</option>
-              <option value="Бетон М250 (В20)" selected>Бетон М250 (В20)</option>
-              <option value="Бетон М300 (В22.5)">Бетон М300 (В22.5)</option>
-              <option value="Бетон М350 (В25)">Бетон М350 (В25)</option>
-              <option value="Раствор кладочный М100">Раствор кладочный М100</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Подвижность / Добавки</label>
-            <select id="cfg_p" class="form-control">
-              <option value="П3">П3 (стандарт)</option>
-              <option value="П4 (под насос)">П4 (под бетононасос)</option>
-              <option value="П3 + противоморозная">П3 + противоморозная</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Подача и интервал миксеров</label>
-          <input type="text" id="cfg_delivery" class="form-control" placeholder="Лоток 3м / Нужен бетононасос / Интервал 40 мин" />
-        </div>
-      `;
-    } else if (cat.smartType === 'wood') {
-      specificFields = `
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Материал</label>
-            <select id="cfg_model" class="form-control">
-              <option value="Доска обрезная">Доска обрезная</option>
-              <option value="Брус строительный">Брус строительный</option>
-              <option value="Рейка монтажная">Рейка монтажная</option>
-              <option value="ОСБ-3 влагостойкая">ОСБ-3 влагостойкая</option>
-              <option value="Фанера ФСФ/ФК">Фанера</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Сечение / Толщина</label>
-            <input type="text" id="cfg_size" class="form-control" placeholder="50х150 / 25х100 / 10 мм" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Длина / Размер листа</label>
-          <input type="text" id="cfg_len" class="form-control" placeholder="4.5 м / 6.0 м / 2500х1250 мм" />
-        </div>
-      `;
-    } else if (cat.smartType === 'doors') {
-      specificFields = `
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Тип изделия</label>
-            <select id="cfg_model" class="form-control">
-              <option value="Дверь входная металлическая">Дверь входная металл</option>
-              <option value="Дверь межкомнатная">Дверь межкомнатная</option>
-              <option value="Дверь противопожарная">Дверь противопожарная</option>
-              <option value="Ворота промышленные / роллеты">Ворота / роллеты</option>
-              <option value="Окно МП / витраж">Окно МП</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Размер (Ш × В, мм)</label>
-            <input type="text" id="cfg_size" class="form-control" placeholder="900х2050 / 1200х2040" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Открывание, цвет, комплектация</label>
-          <input type="text" id="cfg_opts" class="form-control" placeholder="Левое/Правое, белый мат, ручка + замок" />
-        </div>
-      `;
-    } else if (cat.smartType === 'machinery') {
-      specificFields = `
-        <div class="form-group">
-          <label class="form-label">Вид спецтехники или услуги *</label>
-          <select id="cfg_model" class="form-control">
-            <option value="Вывоз строймусора (КАМАЗ 10-15т + грузчики)">Вывоз строймусора (КАМАЗ + грузчики)</option>
-            <option value="Вывоз строймусора (только самосвал)">Вывоз строймусора (только самосвал)</option>
-            <option value="Самосвал КАМАЗ / ЗИЛ (доставка сыпучих)">Самосвал КАМАЗ / ЗИЛ</option>
-            <option value="Экскаватор-погрузчик (JCB / CAT)">Экскаватор-погрузчик (JCB / трактор)</option>
-            <option value="Автовышка (указать высоту стрелы)">Автовышка</option>
-            <option value="Кран-манипулятор">Кран-манипулятор</option>
-            <option value="Автокран">Автокран</option>
-            <option value="Уборка территории / разнорабочие">Уборка мусора / разнорабочие</option>
-          </select>
-        </div>
-        <div class="row-2">
-          <div class="form-group">
-            <label class="form-label">Параметры (стрела/ковш/объём)</label>
-            <input type="text" id="cfg_spec" class="form-control" placeholder="18м / 22м / 10 кубов" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Дата и время подачи</label>
-            <input type="text" id="cfg_time" class="form-control" placeholder="Завтра на 08:30" />
-          </div>
-        </div>
-      `;
-    } else {
-      specificFields = `
-        <div class="form-group">
-          <label class="form-label">Наименование материала / инструмента *</label>
-          <input type="text" id="cfg_model" class="form-control" value="${escapeHtmlText(presetName)}" placeholder="Например: Штукатурка машинная Krumix или Саморез 3.5х35" />
-        </div>
-      `;
-    }
-
-    body.innerHTML = `
-      ${specificFields}
-      <div class="row-2">
-        <div class="form-group">
-          <label class="form-label">Количество *</label>
-          <input type="number" step="any" id="cfg_qty" class="form-control" value="1" min="0.01" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Единица измерения</label>
-          <select id="cfg_unit" class="form-control">
-            <option value="шт">шт</option>
-            <option value="пог.м">пог.м</option>
-            <option value="м²">м²</option>
-            <option value="м³">м³</option>
-            <option value="меш">меш</option>
-            <option value="уп">уп</option>
-            <option value="кг">кг</option>
-            <option value="т">т</option>
-            <option value="рул">рул</option>
-            <option value="вед">вед</option>
-            <option value="час">час</option>
-            <option value="смена">смена</option>
-            <option value="рейс">рейс</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Примечание для снабженца (необязательно)</label>
-        <input type="text" id="cfg_note" class="form-control" placeholder="Срочно на утро / аналог допускается" />
-      </div>
-      <button class="btn btn-block" onclick="submitConfigurator(${cat.id})">Добавить в корзину объекта</button>
-    `;
-
-    if (cat.smartType === 'machinery') document.getElementById('cfg_unit').value = 'рейс';
-    if (cat.smartType === 'concrete') document.getElementById('cfg_unit').value = 'м³';
-
-    document.getElementById('configModal').classList.add('open');
-  }
-
-  function submitConfigurator(catId) {
-    const cat = CATEGORIES.find(c => c.id === catId);
-    const model = document.getElementById('cfg_model')?.value.trim();
-    const qty = parseFloat(document.getElementById('cfg_qty')?.value);
-    const unit = document.getElementById('cfg_unit')?.value;
-    const note = document.getElementById('cfg_note')?.value.trim();
-
-    if (!model || !qty || qty <= 0) {
-      alert('Укажите наименование и корректное количество.');
-      return;
-    }
-
-    const extras = ['cfg_thick', 'cfg_ral', 'cfg_len', 'cfg_size', 'cfg_cut', 'cfg_p', 'cfg_delivery', 'cfg_opts', 'cfg_spec', 'cfg_time']
-      .map(id => document.getElementById(id)?.value.trim())
-      .filter(Boolean);
-
-    let fullName = model;
-    if (extras.length > 0) fullName += ` (${extras.join(', ')})`;
-    if (note) fullName += ` [${note}]`;
-
-    addToCart({
-      category: `${cat.id}. ${cat.name}`,
-      name: fullName,
-      qty,
-      unit
-    });
-
-    closeModal('configModal');
-  }
-
-  function addToCart({ category, name, qty, unit }) {
-    if (!state.activeObjectId) {
-      alert('Сначала создайте или выберите активный объект сверху.');
-      return;
-    }
-    haptic('medium');
-    state.cart.push({
-      id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      objectId: state.activeObjectId,
-      category,
-      name,
-      qty,
-      unit
-    });
-    saveState();
-    if (tg?.showPopup) {
-      tg.showPopup({ title: 'Добавлено в корзину', message: `${name} — ${qty} ${unit}`, buttons: [{ type: 'ok' }] });
-    }
-  }
-
-  function renderCart(root) {
-    const obj = state.objects.find(o => o.id === state.activeObjectId);
-    const items = state.cart.filter(i => i.objectId === state.activeObjectId);
-
-    root.innerHTML = `
-      <div class="section-title">
-        <span>🛒 Корзина дозакупок</span>
-        <span class="pill">${items.length} поз.</span>
-      </div>
-      <div class="obj-addr">Объект: <b>${obj ? escapeHtmlText(obj.name) : 'Не выбран'}</b> (${obj ? escapeHtmlText(obj.address) : ''})</div>
-
-      ${items.length === 0 ? `
-        <div class="empty-state">
-          Корзина по этому объекту пуста.<br><br>
-          <button class="btn" onclick="switchTab('catalog')">Перейти в каталог</button>
-        </div>
-      ` : `
-        ${items.map(item => `
-          <div class="item-card">
-            <div class="item-info">
-              <div style="font-size:11px; color:var(--accent); font-weight:700;">${escapeHtmlText(item.category)}</div>
-              <div class="item-title">${escapeHtmlText(item.name)}</div>
-              <div class="item-meta">Количество: <b>${item.qty} ${escapeHtmlText(item.unit)}</b></div>
+              <button class="pill" onclick="toggleArchiveObject('${o.id}')">В архив</button>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button class="icon-btn" onclick="changeCartQty('${item.id}', -1)">−</button>
-              <button class="icon-btn" onclick="changeCartQty('${item.id}', 1)">+</button>
-              <button class="icon-btn" style="color:#d32f2f; background:rgba(211,47,47,0.1);" onclick="removeCartItem('${item.id}')">🗑</button>
+          </div>`).join("")
+        : '<div class="card-box" style="text-align:center;color:var(--muted);">Нет активных объектов</div>';
+
+      document.getElementById("archiveList").innerHTML = archived.length
+        ? archived.map(o => `
+          <div class="card-box" style="opacity:0.8;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:11px;color:var(--muted);">${o.id} • Закрыт</div>
+                <div style="font-size:14px;font-weight:700;">${o.name}</div>
+              </div>
+              <button class="pill" onclick="toggleArchiveObject('${o.id}')">Вернуть</button>
             </div>
+          </div>`).join("")
+        : '<div class="card-box" style="text-align:center;color:var(--muted);">Архив пуст</div>';
+    }
+
+    function renderOrdersPage() {
+      const box = document.getElementById("ordersList");
+      if (!state.orders.length) {
+        box.innerHTML = '<div class="card-box" style="text-align:center;color:var(--muted);">Отправленных заявок пока нет</div>';
+        return;
+      }
+      box.innerHTML = state.orders.map(ord => `
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+            <span><b>${ord.order_id}</b> • ${ord.date}</span>
+            <span style="color:var(--green);font-weight:700;">${ord.status}</span>
           </div>
-        `).join('')}
-
-        <div class="form-group" style="margin-top:12px;">
-          <label class="form-label">Общий комментарий к заказу (срок доставки, контакт на объекте)</label>
-          <input type="text" id="orderComment" class="form-control" placeholder="Например: Доставка на завтра до 11:00" />
+          <div style="font-size:14px;font-weight:800;margin:4px 0;">${ord.object_id} — ${ord.object_address}</div>
+          <div style="font-size:12px;color:#334155;">${ord.items.map(i => `• ${i.name} — <b>${i.qty} ${i.unit}</b>`).join("<br>")}</div>
         </div>
+      `).join("");
+    }
 
-        <button class="btn btn-block" id="sendOrderBtn" onclick="sendOrder()">
-          🚀 Отправить заявку в снабжение
-        </button>
-      `}
-    `;
-  }
+    async function submitOrder() {
+      const obj = state.objects.find(o => o.id === state.activeObjId);
+      if (!obj) return showToast("⚠️ Сначала выберите объект");
+      if (!state.cart.length) return;
 
-  function changeCartQty(id, delta) {
-    haptic('light');
-    const item = state.cart.find(i => i.id === id);
-    if (!item) return;
-    item.qty = Math.max(0.5, +(item.qty + delta).toFixed(2));
-    saveState();
-    render();
-  }
+      const btn = document.getElementById("sendOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Отправка заявки...";
 
-  function removeCartItem(id) {
-    haptic('medium');
-    state.cart = state.cart.filter(i => i.id !== id);
-    saveState();
-    render();
-  }
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      const baseNum = Math.floor(1000 + Math.random() * 9000);
+      const note = document.getElementById("orderNote").value.trim();
 
-  async function sendOrder() {
-    const obj = state.objects.find(o => o.id === state.activeObjectId);
-    const items = state.cart.filter(i => i.objectId === state.activeObjectId);
-    if (!obj || items.length === 0) return;
+      const rowsForSheet = state.cart.map((item, idx) => ({
+        row_id: `ORD-${baseNum}-${idx + 1}`,
+        date: dateStr,
+        object_id: obj.id,
+        object_address: obj.name,
+        foreman: obj.foreman,
+        category: item.category,
+        product: item.name,
+        quantity: item.qty,
+        unit: item.unit,
+        status: "Новая",
+        unit_price: 0,
+        total_sum: 0,
+        note: note
+      }));
 
-    const comment = document.getElementById('orderComment')?.value.trim() || '';
-    const user = tg?.initDataUnsafe?.user;
-    const sender = user ? `${user.first_name || ''} ${user.last_name || ''} (@${user.username || user.id})`.trim() : 'Пользователь Mini App';
+      const payload = {
+        order_id: `ORD-${baseNum}`,
+        date: dateStr,
+        object_id: obj.id,
+        object_address: obj.name,
+        foreman: obj.foreman,
+        note: note,
+        rows: rowsForSheet
+      };
 
-    const orderPayload = {
-      orderId: 'ORD-' + Date.now().toString().slice(-6),
-      createdAt: new Date().toLocaleString('ru-UA', { timeZone: 'Europe/Kiev' }),
-      objectName: obj.name,
-      objectAddress: obj.address,
-      foreman: obj.foreman || sender,
-      sender,
-      comment,
-      items: items.map(i => ({
-        category: i.category,
-        name: i.name,
-        qty: i.qty,
-        unit: i.unit,
-        combined: `${i.name} — ${i.qty} ${i.unit}`
-      }))
-    };
-
-    const btn = document.getElementById('sendOrderBtn');
-    btn.disabled = true;
-    btn.textContent = 'Отправка...';
-
-    if (state.settings.webhookUrl) {
       try {
-        await fetch(state.settings.webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderPayload)
+        if (state.webhookUrl) {
+          const res = await fetch(state.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Webhook HTTP " + res.status);
+        }
+
+        state.orders.unshift({
+          order_id: payload.order_id,
+          date: dateStr,
+          object_id: obj.id,
+          object_address: obj.name,
+          status: state.webhookUrl ? "Отправлено в Make" : "Сохранено локально",
+          items: [...state.cart]
         });
-      } catch (e) {
-        alert('Не удалось отправить на Webhook Make.com, но заявка сохранена в истории приложения.');
+        localStorage.setItem("sm_orders", JSON.stringify(state.orders));
+        state.cart = [];
+        document.getElementById("orderNote").value = "";
+        saveCart();
+        renderOrdersPage();
+        showToast(state.webhookUrl ? "🚀 Заявка ушла в таблицу!" : "✅ Сохранено (укажите Webhook в ⚙️)");
+        switchTab("orders", document.querySelector('[data-tab="orders"]'));
+      } catch (err) {
+        console.error(err);
+        showToast("❌ Ошибка отправки на Webhook");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 Отправить заявку в снабжение";
       }
     }
 
-    state.orders.unshift(orderPayload);
-    state.cart = state.cart.filter(i => i.objectId !== state.activeObjectId);
-    saveState();
-    haptic('heavy');
-    alert(`✅ Заявка ${orderPayload.orderId} сформирована (${orderPayload.items.length} поз.)!`);
-    switchTab('orders');
-  }
+    function copyOrderText() {
+      const obj = state.objects.find(o => o.id === state.activeObjId);
+      const header = `📦 ЗАЯВКА НА СНАБЖЕНИЕ
+🏗 Объект: ${obj ? obj.id + " — " + obj.name : "Не указан"}
+👷 Прораб: ${obj ? obj.foreman : ""}
 
-  function renderObjects(root) {
-    const activeObjs = state.objects.filter(o => o.status === 'active');
-    root.innerHTML = `
-      <div class="section-title">
-        <span>🏗️ Активные объекты</span>
-        <button class="btn" onclick="openNewObjectModal()">+ Новый объект</button>
-      </div>
-      ${activeObjs.map(o => `
-        <div class="obj-card ${o.id === state.activeObjectId ? 'active-obj' : ''}">
-          <div class="obj-header">
-            <div class="obj-title">${escapeHtmlText(o.name)}</div>
-            ${o.id === state.activeObjectId ? '<span class="pill">Выбран</span>' : ''}
-          </div>
-          <div class="obj-addr">📍 ${escapeHtmlText(o.address)} ${o.foreman ? `<br>👷 ${escapeHtmlText(o.foreman)}` : ''}</div>
-          <div class="obj-actions">
-            ${o.id !== state.activeObjectId ? `<button class="btn" onclick="changeActiveObject('${o.id}')">Сделать активным</button>` : ''}
-            <button class="btn btn-secondary" onclick="archiveObject('${o.id}')">В архив</button>
-          </div>
-        </div>
-      `).join('')}
-    `;
-  }
+`;
+      const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} — ${i.qty} ${i.unit}`).join("
+");
+      const note = document.getElementById("orderNote").value.trim();
+      const full = header + lines + (note ? `
 
-  function openNewObjectModal() {
-    haptic('light');
-    document.getElementById('newObjName').value = '';
-    document.getElementById('newObjAddress').value = '';
-    document.getElementById('newObjForeman').value = '';
-    document.getElementById('objectModal').classList.add('open');
-  }
-
-  function createObject() {
-    const name = document.getElementById('newObjName').value.trim();
-    const address = document.getElementById('newObjAddress').value.trim();
-    const foreman = document.getElementById('newObjForeman').value.trim();
-    if (!name || !address) {
-      alert('Укажите название объекта и адрес доставки.');
-      return;
+💬 Комментарий: ${note}` : "");
+      navigator.clipboard.writeText(full).then(() => showToast("📋 Текст заявки скопирован"));
     }
-    const newObj = {
-      id: 'obj_' + Date.now(),
-      name,
-      address,
-      foreman,
-      status: 'active'
-    };
-    state.objects.unshift(newObj);
-    state.activeObjectId = newObj.id;
-    saveState();
-    closeModal('objectModal');
-    render();
-  }
 
-  function archiveObject(id) {
-    if (!confirm('Перенести объект в архив?')) return;
-    const obj = state.objects.find(o => o.id === id);
-    if (obj) obj.status = 'archived';
-    saveState();
-    render();
-  }
-
-  function renderOrders(root) {
-    root.innerHTML = `
-      <div class="section-title">
-        <span>📋 Отправленные заявки</span>
-        <span class="pill">${state.orders.length}</span>
-      </div>
-      ${state.orders.length === 0 ? `
-        <div class="empty-state">Пока нет отправленных заявок из приложения.</div>
-      ` : state.orders.map(ord => `
-        <div class="obj-card">
-          <div class="obj-header">
-            <div class="obj-title">${escapeHtmlText(ord.orderId)} • ${escapeHtmlText(ord.objectName)}</div>
-            <span class="pill">${ord.items.length} поз.</span>
-          </div>
-          <div class="obj-addr">🕒 ${escapeHtmlText(ord.createdAt)} • 📍 ${escapeHtmlText(ord.objectAddress)}</div>
-          <div style="font-size:13px; line-height:1.45; margin-bottom:8px;">
-            ${ord.items.map(i => `• ${escapeHtmlText(i.combined)}`).join('<br>')}
-          </div>
-          ${ord.comment ? `<div style="font-size:12px; color:var(--hint);">💬 ${escapeHtmlText(ord.comment)}</div>` : ''}
-        </div>
-      `).join('')}
-    `;
-  }
-
-  function renderArchive(root) {
-    const archived = state.objects.filter(o => o.status === 'archived');
-    root.innerHTML = `
-      <div class="section-title">
-        <span>📦 Архив объектов</span>
-        <span class="pill">${archived.length}</span>
-      </div>
-      ${archived.length === 0 ? `
-        <div class="empty-state">В архиве пока нет завершённых объектов.</div>
-      ` : archived.map(o => `
-        <div class="obj-card">
-          <div class="obj-title">${escapeHtmlText(o.name)}</div>
-          <div class="obj-addr">📍 ${escapeHtmlText(o.address)}</div>
-          <button class="btn btn-secondary" onclick="restoreObject('${o.id}')">Вернуть в работу</button>
-        </div>
-      `).join('')}
-    `;
-  }
-
-  function restoreObject(id) {
-    const obj = state.objects.find(o => o.id === id);
-    if (obj) {
-      obj.status = 'active';
-      state.activeObjectId = obj.id;
+    function switchTab(tab, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
     }
-    saveState();
-    render();
-  }
 
-  function renderSettings(root) {
-    root.innerHTML = `
-      <div class="section-title">
-        <span>⚙️ Подключение базы и Make.com</span>
-      </div>
-      <div class="obj-card">
-        <div class="form-group">
-          <label class="form-label">1. Ссылка на опубликованный CSV листа «Каталог»</label>
-          <input type="url" id="setCsvUrl" class="form-control" value="${escapeHtmlText(state.settings.csvUrl)}"
-            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">2. Webhook URL из Make.com (приём заказов)</label>
-          <input type="url" id="setWebhookUrl" class="form-control" value="${escapeHtmlText(state.settings.webhookUrl)}"
-            placeholder="https://hook.eu2.make.com/..." />
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn" style="flex:1;" onclick="saveSettings()">Сохранить</button>
-          <button class="btn btn-outline" onclick="syncCatalogFromCSV(true)">Обновить прайс</button>
-        </div>
-        <div style="font-size:12px; color:var(--hint); margin-top:10px;">
-          Загружено позиций из таблицы: <b>${state.catalogItems.length}</b>
-        </div>
-      </div>
-    `;
-  }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  function saveSettings() {
-    state.settings.csvUrl = document.getElementById('setCsvUrl').value.trim();
-    state.settings.webhookUrl = document.getElementById('setWebhookUrl').value.trim();
-    saveState();
-    alert('Настройки сохранены!');
-    if (state.settings.csvUrl) syncCatalogFromCSV(true);
-  }
+    function openSettings() {
+      document.getElementById("setWebhookUrl").value = state.webhookUrl;
+      document.getElementById("setCatalogUrl").value = state.catalogUrl;
+      document.getElementById("setObjectsUrl").value = state.objectsUrl;
+      openModal("settingsModal");
+    }
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
+    function saveSettings() {
+      state.webhookUrl = document.getElementById("setWebhookUrl").value.trim();
+      state.catalogUrl = document.getElementById("setCatalogUrl").value.trim() || DEFAULT_CATALOG_CSV;
+      state.objectsUrl = document.getElementById("setObjectsUrl").value.trim() || DEFAULT_OBJECTS_CSV;
+      localStorage.setItem("sm_webhook_url", state.webhookUrl);
+      localStorage.setItem("sm_cat_url", state.catalogUrl);
+      localStorage.setItem("sm_obj_url", state.objectsUrl);
+      closeModal("settingsModal");
+      syncAllData();
+    }
 
-  function escapeHtmlText(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+    function forceResetCache() {
+      localStorage.removeItem("sm_catalog_cache");
+      localStorage.removeItem("sm_objects_cache");
+      localStorage.removeItem("sm_cat_url");
+      localStorage.removeItem("sm_obj_url");
+      state.catalogUrl = DEFAULT_CATALOG_CSV;
+      state.objectsUrl = DEFAULT_OBJECTS_CSV;
+      closeModal("settingsModal");
+      syncAllData();
+    }
 
-  renderTopBar();
-  updateCartBadge();
-  render();
-  syncCatalogFromCSV(false);
-</script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+    renderAll();
+    syncAllData(true);
+  </script>
 </body>
 </html>
