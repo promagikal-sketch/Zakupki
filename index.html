@@ -343,7 +343,7 @@
       }
     }
 
-    const cachedCat = safeJSON("sm_catalog_cache", []).filter(i => i && i.id && /^PRD-|^SKU-|^\d+/i.test(String(i.id).trim()));
+    const cachedCat = safeJSON("sm_catalog_cache", []).filter(i => i && i.name && /^PRD-|^SKU-|^\d+/i.test(String(i.id || "").trim()));
 
     let state = {
       catalogUrl: localStorage.getItem("sm_cat_url") || DEFAULT_CATALOG_CSV,
@@ -360,8 +360,12 @@
       lastDiag: "Инициализация..."
     };
 
+    function cleanCatName(str) {
+      return String(str || "").replace(/^\s*\d+[\.\)\-\s]+/, "").trim();
+    }
+
     function norm(str) {
-      return String(str || "").toLowerCase().replace(/ё/g, "е").trim();
+      return cleanCatName(str).toLowerCase().replace(/ё/g, "е").trim();
     }
 
     function showToast(msg) {
@@ -428,7 +432,7 @@
           if (isValidSheetCSV(txt)) return txt;
         } catch (e) {}
       }
-      throw new Error("Не удалось загрузить CSV (проверьте ссылку или сеть)");
+      throw new Error("Не удалось загрузить CSV (проверьте сеть/VPN)");
     }
 
     async function syncAllData(silent = false) {
@@ -440,7 +444,8 @@
         diagLog.push("CSV строк: " + rows.length);
         const parsed = rows.slice(1).map(r => {
           const id = (r[0] || "").trim();
-          const cat = (r[1] || "Прочее").trim();
+          const rawCat = (r[1] || "Прочее").trim();
+          const cat = cleanCatName(rawCat) || "Прочее";
           const sub = (r[2] || "Основное").trim();
           const nameColD = (r[3] || "").trim();
           const unit = (r[4] || "шт.").trim();
