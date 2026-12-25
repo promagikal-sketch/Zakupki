@@ -7,19 +7,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="СтройМаркет">
-  <meta name="theme-color" content="#090d16">
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%E2%80%94%20%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22short_name%22%3A%22%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23090d16%22%2C%22theme_color%22%3A%22%23090d16%22%7D">
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta name="theme-color" content="#0b1120">
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D0%A1%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%E2%80%94%20%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22short_name%22%3A%22%D0%A1%D1%82%D1%80%D0%BE%D0%B9%D0%9C%D0%B0%D1%80%D0%BA%D0%B5%D1%82%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D">
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #131b2e;
-      --surface-hover: #1b2640;
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #f97316;
-      --primary-glow: rgba(249, 115, 22, 0.25);
-      --border: #1e293b;
+      --primary-hover: #ea580c;
+      --border: #26334d;
       --green: #22c55e;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -28,141 +27,129 @@
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--text);
-      padding-top: calc(116px + var(--safe-top));
+      padding-top: calc(114px + var(--safe-top));
       padding-bottom: calc(84px + var(--safe-bottom));
     }
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-      background: rgba(9, 13, 22, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: calc(10px + var(--safe-top)) 14px 10px;
     }
     .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.2px; }
-    .badge-snab {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.5px;
-    }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); display: inline-block; }
-    .counter-pill {
-      font-size: 11px; font-weight: 700; color: #cbd5e1; background: var(--surface);
-      border: 1px solid var(--border); padding: 3px 9px; border-radius: 12px; cursor: pointer;
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .badge-snab { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.5px; }
+    .sync-pill {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 12px; cursor: pointer;
     }
     .obj-bar { display: flex; gap: 7px; align-items: center; }
     .obj-select {
-      flex: 1; background: var(--surface); color: #fff; border: 1px solid var(--border);
-      border-radius: 11px; padding: 9px 11px; font-size: 13px; font-weight: 600; outline: none;
+      flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 600; outline: none;
     }
     .icon-btn {
-      background: var(--surface); color: #fff; border: 1px solid var(--border);
-      border-radius: 11px; width: 38px; height: 38px; font-size: 17px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; width: 38px; height: 38px; font-size: 17px;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .icon-btn.accent { background: var(--primary); border-color: var(--primary); box-shadow: 0 2px 10px var(--primary-glow); }
+    .icon-btn.accent { background: var(--primary); border-color: var(--primary); color: #fff; }
     .container { padding: 12px; max-width: 680px; margin: 0 auto; }
     .section { display: none; }
     .section.active { display: block; }
     .search-box {
       width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface); color: #fff; font-size: 15px; margin-bottom: 12px; outline: none;
+      background: var(--surface); color: var(--text); font-size: 15px; margin-bottom: 12px; outline: none;
     }
     .search-box::placeholder { color: var(--muted); }
-    .search-box:focus { border-color: var(--primary); }
     .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .cat-card {
-      background: linear-gradient(145deg, #151e33, #101726);
-      border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22); cursor: pointer; position: relative; transition: transform 0.12s;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 12px; display: flex; flex-direction: column; gap: 6px;
+      cursor: pointer; transition: 0.15s;
     }
-    .cat-card:active { transform: scale(0.97); border-color: var(--primary); background: var(--surface-hover); }
-    .cat-card.has-items { border-color: rgba(249, 115, 22, 0.55); }
-    .cat-icon {
-      width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.05);
-      display: flex; align-items: center; justify-content: center; font-size: 21px;
-    }
-    .cat-title { font-size: 13px; font-weight: 700; line-height: 1.25; color: #f1f5f9; }
-    .cat-meta { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .cat-card.has-items .cat-meta { color: #fb923c; }
+    .cat-card.has-items { border-color: rgba(249, 115, 22, 0.55); background: linear-gradient(145deg, #131c31, #1e1b24); }
+    .cat-card:active { transform: scale(0.98); border-color: var(--primary); }
+    .cat-icon { font-size: 24px; }
+    .cat-title { font-size: 13px; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .cat-meta { font-size: 11px; color: var(--muted); }
+    .cat-card.has-items .cat-meta { color: #fb923c; font-weight: 600; }
     .pill-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
     .pill {
-      background: var(--surface); color: #cbd5e1; border: 1px solid var(--border); border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 20px;
       padding: 6px 13px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
     }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .item-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
-      padding: 12px; margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .item-info { flex: 1; min-width: 0; }
-    .item-name { font-size: 14px; font-weight: 600; line-height: 1.35; margin-bottom: 4px; color: #f8fafc; word-break: break-word; }
+    .item-name { font-size: 14px; font-weight: 600; line-height: 1.3; margin-bottom: 3px; word-break: break-word; }
     .item-sub { font-size: 11px; color: var(--muted); }
-    .item-sub b { color: #e2e8f0; }
     .add-btn {
       background: var(--primary); color: #fff; border: none; border-radius: 10px;
-      padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+      padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
     .card-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .obj-card { cursor: pointer; transition: 0.15s; }
+    .obj-card:active { border-color: var(--primary); transform: scale(0.99); }
     .btn-primary {
-      width: 100%; background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border: none; border-radius: 12px;
-      padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px var(--primary-glow);
+      width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 12px;
+      padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .btn-dark {
-      width: 100%; background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 12px;
+    .btn-sec {
+      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    .qty-ctrl { display: flex; align-items: center; gap: 7px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
     .qty-btn {
-      width: 31px; height: 31px; border-radius: 8px; border: 1px solid #334155;
-      background: #1e293b; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer;
-    }
-    .qty-input {
-      width: 54px; text-align: center; padding: 6px; border: 1px solid #334155;
-      background: var(--bg); color: #fff; border-radius: 8px; font-weight: 700; font-size: 14px;
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 16px; cursor: pointer;
     }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      background: #060911; border-top: 1px solid var(--border);
+      background: #080d19; border-top: 1px solid var(--border);
       display: flex; justify-content: space-around;
       padding: 8px 4px calc(8px + var(--safe-bottom));
     }
     .nav-btn {
-      background: none; border: none; color: #64748b;
+      background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10px; font-weight: 700; cursor: pointer; position: relative; flex: 1;
+      font-size: 10px; font-weight: 600; cursor: pointer; position: relative; flex: 1;
     }
     .nav-btn .ico { font-size: 19px; }
     .nav-btn.active { color: #ffffff; }
     .nav-btn.active::after {
-      content: ""; width: 22px; height: 3px; background: var(--primary); border-radius: 2px; margin-top: 2px;
+      content: ""; width: 20px; height: 3px; background: var(--primary); border-radius: 2px; margin-top: 2px;
     }
     .cart-badge {
       position: absolute; top: -2px; right: 16%; background: var(--primary); color: #fff;
-      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 10px;
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 10px;
     }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 100;
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #111827; color: var(--text); border-top: 1px solid #334155;
+      background: var(--surface); color: var(--text); border-top: 1px solid var(--border);
       width: 100%; max-width: 680px; border-radius: 20px 20px 0 0;
       padding: 18px 16px calc(22px + var(--safe-bottom)); max-height: 88vh; overflow-y: auto;
     }
     .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-title { font-size: 17px; font-weight: 800; }
-    .close-btn { background: #1e293b; color: #fff; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .close-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); width: 32px; height: 32px; border-radius: 50%; font-size: 15px; cursor: pointer; }
     .field { margin-bottom: 11px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid #334155; background: #090d16; color: #fff;
-      border-radius: 10px; font-size: 14px; font-family: inherit; outline: none;
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-size: 14px; font-family: inherit; outline: none;
     }
     .toast {
-      position: fixed; top: calc(124px + var(--safe-top)); left: 50%; transform: translateX(-50%);
-      background: #1e293b; color: #fff; border: 1px solid var(--primary); padding: 9px 16px; border-radius: 20px;
-      font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      position: fixed; top: calc(122px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      background: var(--surface-2); border: 1px solid var(--primary); color: #fff; padding: 9px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; z-index: 200; display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
     }
   </style>
 </head>
@@ -174,9 +161,8 @@
       <div class="brand">
         <span class="badge-snab">СНАБ</span>
         <span>Снабжение — СтройМаркет</span>
-        <span id="syncDot" class="status-dot" title="База синхронизирована"></span>
       </div>
-      <div class="counter-pill" id="catalogCounter" onclick="syncAllData(false)">Загрузка...</div>
+      <button class="sync-pill" id="catalogCounter" onclick="syncAllData(false)">0 поз. ↻</button>
     </div>
     <div class="obj-bar">
       <select id="activeObjSelect" class="obj-select" onchange="selectActiveObject(this.value)"></select>
@@ -186,8 +172,9 @@
   </header>
 
   <main class="container">
+    <!-- КАТАЛОГ -->
     <section id="sec-catalog" class="section active">
-      <input type="search" id="searchInput" class="search-box" placeholder="🔍 Поиск по каталогу (саморез, дюбель, бетон...)" oninput="handleSearch(this.value)">
+      <input type="search" id="searchInput" class="search-box" placeholder="🔍 Поиск по каталогу (саморез, профиль, бетон...)" oninput="renderCategoriesOrItems()">
       <div id="catHeader" style="display:none; margin-bottom:10px;">
         <button class="pill" onclick="backToCategories()">← Все категории</button>
         <div id="currentCatTitle" style="font-size:17px; font-weight:800; margin-top:8px;"></div>
@@ -197,6 +184,7 @@
       <div id="itemsList"></div>
     </section>
 
+    <!-- КОРЗИНА -->
     <section id="sec-cart" class="section">
       <div class="card-box">
         <div style="font-size:12px; color:var(--muted);">Активный объект:</div>
@@ -206,27 +194,33 @@
       <div id="cartItemsContainer"></div>
       <div id="cartFooter" style="display:none; margin-top:12px;">
         <div class="field">
-          <label>Комментарий к заявке (необязательно)</label>
+          <label>Комментарий к заявке</label>
           <input type="text" id="orderNote" placeholder="Например: срочно на утро, выгрузка краном">
         </div>
         <button id="sendOrderBtn" class="btn-primary" onclick="submitOrder()">🚀 Отправить заявку в снабжение</button>
-        <button class="btn-dark" style="margin-top:8px;" onclick="copyOrderText()">📋 Скопировать текстом для Telegram</button>
+        <button class="btn-sec" style="margin-top:8px;" onclick="copyOrderText()">📋 Скопировать текстом для Telegram</button>
       </div>
     </section>
 
+    <!-- ОБЪЕКТЫ -->
     <section id="sec-objects" class="section">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div style="font-size:16px; font-weight:800;">Строительные объекты</div>
-        <button class="pill active" onclick="openModal('newObjModal')">+ Добавить</button>
+      <div id="objectsListView">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-size:16px; font-weight:800;">Строительные объекты</div>
+          <button class="pill active" onclick="openModal('newObjModal')">+ Добавить</button>
+        </div>
+        <div id="objectsList"></div>
       </div>
-      <div id="objectsList"></div>
+      <div id="objectDetailView" style="display:none;"></div>
     </section>
 
+    <!-- ЗАЯВКИ -->
     <section id="sec-orders" class="section">
       <div style="font-size:16px; font-weight:800; margin-bottom:10px;">История отправленных заявок</div>
       <div id="ordersList"></div>
     </section>
 
+    <!-- АРХИВ -->
     <section id="sec-archive" class="section">
       <div style="font-size:16px; font-weight:800; margin-bottom:10px;">Архив закрытых объектов</div>
       <div id="archiveList"></div>
@@ -252,6 +246,7 @@
     </button>
   </nav>
 
+  <!-- МОДАЛКА: НОВЫЙ ОБЪЕКТ -->
   <div id="newObjModal" class="modal-bg" onclick="if(event.target===this)closeModal('newObjModal')">
     <div class="modal">
       <div class="modal-hdr">
@@ -270,6 +265,7 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА: КОНФИГУРАТОР -->
   <div id="configModal" class="modal-bg" onclick="if(event.target===this)closeModal('configModal')">
     <div class="modal">
       <div class="modal-hdr">
@@ -281,31 +277,30 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА: НАСТРОЙКИ -->
   <div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeModal('settingsModal')">
     <div class="modal">
       <div class="modal-hdr">
         <div class="modal-title">⚙️ Настройки и синхронизация</div>
         <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
-      <div id="diagBox" style="background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;font-size:11px;margin-bottom:11px;color:#cbd5e1;line-height:1.4;">
-        Статус загрузки: ожидание...
-      </div>
+      <div id="diagBox" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--muted);"></div>
       <div class="field">
-        <label>Make.com Custom Webhook URL (листы «Заказы_Объектов» / «Объекты»)</label>
+        <label>Make.com Custom Webhook URL (заказы + объекты)</label>
         <input type="url" id="setWebhookUrl" placeholder="https://hook.eu2.make.com/...">
       </div>
       <div class="field">
-        <label>CSV-ссылка «Каталог» (вшита по умолчанию)</label>
+        <label>CSV-ссылка «Каталог»</label>
         <input type="url" id="setCatalogUrl">
       </div>
       <div class="field">
-        <label>CSV-ссылка «Объекты» (вшита по умолчанию)</label>
+        <label>CSV-ссылка «Объекты»</label>
         <input type="url" id="setObjectsUrl">
       </div>
       <button class="btn-primary" onclick="saveSettings()">💾 Сохранить и обновить базу</button>
-      <button class="btn-dark" style="margin-top:8px; border-color:#ef4444; color:#fca5a5;" onclick="forceResetCache()">🔄 Сбросить кэш (принудительно)</button>
+      <button class="btn-sec" style="margin-top:8px;border-color:#ef4444;color:#f87171;" onclick="forceResetCache()">🔄 Сбросить кэш (принудительно)</button>
       <div style="margin-top:12px; font-size:11px; color:var(--muted); line-height:1.4;">
-        💡 <b>PWA для iPhone:</b> откройте ссылку в Safari → кнопка «Поделиться» (квадрат со стрелкой вверх) → «На экран „Домой“».
+        💡 <b>PWA для iPhone:</b> Safari → «Поделиться» → «На экран „Домой“».
       </div>
     </div>
   </div>
@@ -335,21 +330,15 @@
     ];
 
     function safeJSON(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+      catch (e) { return fallback; }
     }
-
-    const cachedCat = safeJSON("sm_catalog_cache", []).filter(i => i && i.name && /^PRD-|^SKU-|^\d+/i.test(String(i.id || "").trim()));
 
     let state = {
       catalogUrl: localStorage.getItem("sm_cat_url") || DEFAULT_CATALOG_CSV,
       objectsUrl: localStorage.getItem("sm_obj_url") || DEFAULT_OBJECTS_CSV,
       webhookUrl: localStorage.getItem("sm_webhook_url") || "",
-      catalog: cachedCat,
+      catalog: safeJSON("sm_catalog_cache", []),
       objects: safeJSON("sm_objects_cache", []),
       activeObjId: localStorage.getItem("sm_active_obj") || "",
       cart: safeJSON("sm_cart", []),
@@ -357,30 +346,25 @@
       currentCategory: null,
       currentSubcat: "Все",
       cfgContext: null,
-      lastDiag: "Инициализация..."
+      diag: "Инициализация..."
     };
 
-    function cleanCatName(str) {
-      return String(str || "").replace(/^\s*\d+[\.\)\-\s]+/, "").trim();
-    }
-
-    function norm(str) {
-      return cleanCatName(str).toLowerCase().replace(/ё/g, "е").trim();
+    function cleanCatName(s) {
+      return String(s || "").replace(/^\d+[\.\)\-\s]+/, "").replace(/ё/gi, "е").trim();
     }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
-      if (!t) return;
       t.textContent = msg;
       t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.style.display = "none", 2600);
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.display = "none", 2600);
     }
 
     function parseCSV(text) {
       const clean = text.replace(/^\uFEFF/, "");
       const firstLine = clean.split(/\r?\n/)[0] || "";
-      const delim = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
+      const sep = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
       const rows = [];
       let row = [], cur = "", inQuotes = false;
       for (let i = 0; i < clean.length; i++) {
@@ -391,7 +375,7 @@
           else cur += ch;
         } else {
           if (ch === '"') inQuotes = true;
-          else if (ch === delim) { row.push(cur.trim()); cur = ""; }
+          else if (ch === sep) { row.push(cur.trim()); cur = ""; }
           else if (ch === "\n" || (ch === "\r" && next === "\n")) {
             if (ch === "\r") i++;
             row.push(cur.trim());
@@ -407,91 +391,69 @@
       return rows;
     }
 
-    function isValidSheetCSV(txt) {
-      if (!txt || typeof txt !== "string") return false;
-      const head = txt.slice(0, 400).toLowerCase();
-      if (head.includes("<html") || head.includes("<!doctype") || head.includes("function(") || head.includes("window.")) return false;
-      const lines = txt.trim().split(/\r?\n/);
-      return lines.length >= 2 && (lines[0].includes(",") || lines[0].includes(";"));
-    }
-
-    async function fetchSheetText(url) {
-      const ts = Date.now();
-      const sep = url.includes("?") ? "&" : "?";
-      const target = url + sep + "_t=" + ts;
-      const attempts = [
-        () => fetch(url).then(r => r.ok ? r.text() : ""),
-        () => fetch(target, { cache: "no-store" }).then(r => r.ok ? r.text() : ""),
-        () => fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(target))
-          .then(r => r.json())
-          .then(d => d.contents || "")
-      ];
-      for (const fn of attempts) {
-        try {
-          const txt = await fn();
-          if (isValidSheetCSV(txt)) return txt;
-        } catch (e) {}
-      }
-      throw new Error("Не удалось загрузить CSV (проверьте сеть/VPN)");
-    }
-
-    async function syncAllData(silent = false) {
-      document.getElementById("catalogCounter").textContent = "Обновление...";
-      let diagLog = [];
+    async function fetchCSVSmart(url) {
+      const target = url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now();
       try {
-        const catText = await fetchSheetText(state.catalogUrl);
-        const rows = parseCSV(catText);
-        diagLog.push("CSV строк: " + rows.length);
-        const parsed = rows.slice(1).map(r => {
-          const id = (r[0] || "").trim();
-          const rawCat = (r[1] || "Прочее").trim();
-          const cat = cleanCatName(rawCat) || "Прочее";
-          const sub = (r[2] || "Основное").trim();
-          const nameColD = (r[3] || "").trim();
-          const unit = (r[4] || "шт.").trim();
-          return { id, category: cat, subcat: sub, name: nameColD, unit };
-        }).filter(item => item.name && norm(item.name) !== "наименование товара");
+        const r = await fetch(target);
+        if (r.ok) {
+          const txt = await r.text();
+          if (txt && !txt.trim().startsWith("<") && txt.includes("\n")) return txt;
+        }
+      } catch (e) {}
+      const r2 = await fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(target));
+      if (r2.ok) {
+        const j = await r2.json();
+        if (j && j.contents && !j.contents.trim().startsWith("<")) return j.contents;
+      }
+      throw new Error("Не удалось загрузить CSV");
+    }
 
+    async function syncAllData(silent) {
+      document.getElementById("catalogCounter").textContent = "Загрузка...";
+      let errNote = "";
+      try {
+        const catText = await fetchCSVSmart(state.catalogUrl);
+        const rows = parseCSV(catText);
+        const parsed = rows.slice(1).filter(r => r[3] && r[3].trim() !== "").map(r => ({
+          id: r[0] || "",
+          category: r[1] || "Прочее",
+          subcat: r[2] || "Основное",
+          name: r[3].trim(),
+          unit: (r[4] && r[4].trim()) ? r[4].trim() : "шт."
+        }));
         if (parsed.length) {
           state.catalog = parsed;
           localStorage.setItem("sm_catalog_cache", JSON.stringify(parsed));
-          const uniqueCats = [...new Set(parsed.map(i => i.category))];
-          diagLog.push("Товаров: " + parsed.length + " | Категории: " + uniqueCats.join(", "));
-        } else {
-          diagLog.push("0 товаров. Шапка: " + JSON.stringify(rows[0] || []));
         }
-      } catch (e) {
-        diagLog.push("Ошибка Каталог: " + e.message);
-      }
+      } catch (e) { errNote = e.message; }
 
       try {
-        const objText = await fetchSheetText(state.objectsUrl);
+        const objText = await fetchCSVSmart(state.objectsUrl);
         const rows = parseCSV(objText);
         const remoteObjs = rows.slice(1).filter(r => r[0] && r[1]).map(r => ({
           id: r[0].trim(),
           name: r[1].trim(),
-          foreman: (r[2] || "Не указан").trim(),
-          status: (r[3] || "В работе").trim(),
-          dateOpen: (r[4] || "").trim(),
-          dateClose: (r[5] || "").trim(),
-          totalCost: (r[6] || "0").trim()
+          foreman: (r[2] && r[2].trim()) || "Не указан",
+          status: (r[3] && r[3].trim()) || "В работе",
+          dateOpen: (r[4] && r[4].trim()) || "",
+          dateClose: (r[5] && r[5].trim()) || "",
+          totalCost: (r[6] && r[6].trim()) || "0"
         }));
-        const localOnly = state.objects.filter(o => o.isLocal && !remoteObjs.some(ro => ro.id === o.id));
-        state.objects = [...remoteObjs, ...localOnly];
-        localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
-        diagLog.push("Объектов: " + state.objects.length);
-      } catch (e) {
-        diagLog.push("Ошибка Объекты: " + e.message);
-      }
+        if (remoteObjs.length) {
+          const localOnly = state.objects.filter(o => o.isLocal && !remoteObjs.some(ro => ro.id === o.id));
+          state.objects = [...remoteObjs, ...localOnly];
+          localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
+        }
+      } catch (e) {}
 
-      state.lastDiag = diagLog.join(" | ");
       if (!state.activeObjId && state.objects.length) {
-        const active = state.objects.find(o => o.status !== "Закрыт") || state.objects[0];
-        state.activeObjId = active.id;
+        const act = state.objects.find(o => o.status !== "Закрыт") || state.objects[0];
+        state.activeObjId = act.id;
         localStorage.setItem("sm_active_obj", state.activeObjId);
       }
+      state.diag = `Товаров в базе: ${state.catalog.length} | Объектов: ${state.objects.length}` + (errNote ? ` | Ошибка: ${errNote}` : "");
       renderAll();
-      if (!silent) showToast("✅ " + state.catalog.length + " поз. загружено");
+      if (!silent) showToast(state.catalog.length ? `✅ Загружено ${state.catalog.length} поз.` : "⚠️ Проверьте доступ к CSV");
     }
 
     function renderAll() {
@@ -527,17 +489,13 @@
     }
 
     function matchCategory(itemCat, cardName) {
-      const a = norm(itemCat);
-      const b = norm(cardName);
-      if (!a) return false;
-      if (a === b || a.includes(b) || b.includes(a)) return true;
-      const wA = a.split(/[\s,/-]+/)[0];
-      const wB = b.split(/[\s,/-]+/)[0];
-      return wA.length >= 4 && wB.length >= 4 && (wA.slice(0, 5) === wB.slice(0, 5));
+      const a = cleanCatName(itemCat).toLowerCase();
+      const b = cleanCatName(cardName).toLowerCase();
+      return a === b || a.includes(b.slice(0, 8)) || b.includes(a.slice(0, 8));
     }
 
     function renderCategoriesOrItems() {
-      const q = norm(document.getElementById("searchInput").value);
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const grid = document.getElementById("categoriesGrid");
       const list = document.getElementById("itemsList");
       const hdr = document.getElementById("catHeader");
@@ -545,93 +503,79 @@
 
       if (q.length >= 2) {
         grid.style.display = "none"; hdr.style.display = "none"; pills.style.display = "none";
-        const found = state.catalog.filter(i => norm(i.name).includes(q) || norm(i.subcat).includes(q) || norm(i.category).includes(q));
+        const found = state.catalog.filter(i => i.name.toLowerCase().includes(q) || i.subcat.toLowerCase().includes(q));
         list.innerHTML = found.length
-          ? found.map(item => renderItemCard(item)).join("")
+          ? found.map(renderItemCard).join("")
           : '<div class="card-box" style="text-align:center;color:var(--muted);">Ничего не найдено</div>';
         return;
       }
 
       if (!state.currentCategory) {
-        hdr.style.display = "none"; pills.style.display = "none";
+        hdr.style.display = "none"; pills.style.display = "none"; list.innerHTML = "";
         grid.style.display = "grid";
-
-        let cardsHtml = CATEGORIES_17.map(c => {
+        let cards = CATEGORIES_17.map(c => {
           const cnt = state.catalog.filter(i => matchCategory(i.category, c.name)).length;
-          return `<div class="cat-card ${cnt ? "has-items" : ""}" onclick="openCategory('${escAttr(c.name)}', '${c.cfg || ""}')">
+          return `<div class="cat-card ${cnt ? "has-items" : ""}" onclick="openCategory('${c.name}', '${c.cfg || ""}')">
             <div class="cat-icon">${c.icon}</div>
-            <div>
-              <div class="cat-title">${c.name}</div>
-              <div class="cat-meta" style="margin-top:4px;">${cnt ? cnt + " поз. в базе" : (c.cfg ? "⚡ Конфигуратор" : "Открыть раздел")}</div>
-            </div>
+            <div class="cat-title">${c.name}</div>
+            <div class="cat-meta">${cnt ? cnt + " поз. в базе" : (c.cfg ? "Конфигуратор" : "Открыть")}</div>
           </div>`;
-        }).join("");
-
+        });
         const unmatched = state.catalog.filter(i => !CATEGORIES_17.some(c => matchCategory(i.category, c.name)));
         if (unmatched.length) {
-          const extraCats = [...new Set(unmatched.map(i => i.category))];
-          cardsHtml += extraCats.map(ec => {
-            const cnt = unmatched.filter(i => i.category === ec).length;
-            return `<div class="cat-card has-items" onclick="openCategory('${escAttr(ec)}', '')">
-              <div class="cat-icon">📦</div>
-              <div>
-                <div class="cat-title">${ec}</div>
-                <div class="cat-meta" style="margin-top:4px;">${cnt} поз. в базе</div>
-              </div>
-            </div>`;
-          }).join("");
+          cards.push(`<div class="cat-card has-items" onclick="openCategory('__OTHER__', '')">
+            <div class="cat-icon">📦</div>
+            <div class="cat-title">Прочие позиции из базы</div>
+            <div class="cat-meta">${unmatched.length} поз. в базе</div>
+          </div>`);
         }
-        grid.innerHTML = cardsHtml;
-        list.innerHTML = "";
+        grid.innerHTML = cards.join("");
         return;
       }
 
       grid.style.display = "none"; hdr.style.display = "block";
-      document.getElementById("currentCatTitle").textContent = state.currentCategory.name;
-      const catItems = state.catalog.filter(i => matchCategory(i.category, state.currentCategory.name));
+      const isOther = state.currentCategory.name === "__OTHER__";
+      document.getElementById("currentCatTitle").textContent = isOther ? "Прочие позиции из базы" : state.currentCategory.name;
+      const catItems = isOther
+        ? state.catalog.filter(i => !CATEGORIES_17.some(c => matchCategory(i.category, c.name)))
+        : state.catalog.filter(i => matchCategory(i.category, state.currentCategory.name));
+
       const subcats = ["Все", ...new Set(catItems.map(i => i.subcat).filter(Boolean))];
       pills.style.display = subcats.length > 1 ? "flex" : "none";
       pills.innerHTML = subcats.map(s =>
-        `<button class="pill ${state.currentSubcat === s ? "active" : ""}" onclick="setSubcat('${escAttr(s)}')">${s}</button>`
+        `<button class="pill ${state.currentSubcat === s ? "active" : ""}" onclick="setSubcat('${s.replace(/'/g, "\\'")}')">${s}</button>`
       ).join("");
 
       let html = "";
       if (state.currentCategory.cfg) {
-        html += `<div class="card-box" style="background:linear-gradient(135deg,#2a1810,#151e33);border-color:rgba(249,115,22,0.5);display:flex;justify-content:space-between;align-items:center;">
-          <div><div style="font-weight:800;font-size:14px;color:#fb923c;">⚡ Умный конфигуратор</div>
-          <div style="font-size:12px;color:#cbd5e1;">Точный расчёт размеров, марок или техники</div></div>
+        html += `<div class="card-box" style="border-color:#f97316;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div><div style="font-weight:800;font-size:14px;">⚡ Умный конфигуратор</div>
+          <div style="font-size:12px;color:var(--muted);">Точный расчёт размеров, марок или техники</div></div>
           <button class="add-btn" onclick="openConfigurator('${state.currentCategory.cfg}')">Открыть</button>
         </div>`;
       }
       const filtered = state.currentSubcat === "Все" ? catItems : catItems.filter(i => i.subcat === state.currentSubcat);
       html += filtered.length
-        ? filtered.map(item => renderItemCard(item)).join("")
-        : (!state.currentCategory.cfg ? '<div class="card-box" style="text-align:center;color:var(--muted);">В этой категории пока нет позиций в таблице</div>' : "");
+        ? filtered.map(renderItemCard).join("")
+        : (!state.currentCategory.cfg ? '<div class="card-box" style="text-align:center;color:var(--muted);">Позиции для этого раздела ещё не добавлены в лист «Каталог»</div>' : "");
       list.innerHTML = html;
     }
 
-    function escAttr(str) {
-      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-    }
-
     function renderItemCard(item) {
+      const safeName = item.name.replace(/'/g, "\\'");
+      const safeCat = cleanCatName(item.category).replace(/'/g, "\\'");
       return `<div class="item-card">
         <div class="item-info">
           <div class="item-name">${item.name}</div>
           <div class="item-sub">${item.subcat} • ед. изм: <b>${item.unit}</b></div>
         </div>
-        <button class="add-btn" onclick="addToCart('${escAttr(item.category)}', '${escAttr(item.name)}', 1, '${escAttr(item.unit)}')">+ В корзину</button>
+        <button class="add-btn" onclick="addToCart('${safeCat}', '${safeName}', 1, '${item.unit}')">+ В корзину</button>
       </div>`;
     }
 
-    function openCategory(name, cfg) {
-      state.currentCategory = { name, cfg };
-      state.currentSubcat = "Все";
-      renderCategoriesOrItems();
-    }
+    function openCategory(name, cfg) { state.currentCategory = { name, cfg }; state.currentSubcat = "Все"; renderCategoriesOrItems(); }
     function backToCategories() { state.currentCategory = null; renderCategoriesOrItems(); }
     function setSubcat(s) { state.currentSubcat = s; renderCategoriesOrItems(); }
-    function handleSearch() { renderCategoriesOrItems(); }
 
     function openConfigurator(type) {
       state.cfgContext = type;
@@ -641,16 +585,15 @@
         wood: "Пиломатериалы", doors: "Двери и окна", machinery: "Спецтехника и вывоз мусора"
       };
       document.getElementById("cfgTitle").textContent = titles[type] || "Конфигуратор";
-
       if (type === "roof") {
         body.innerHTML = `
           <div class="field"><label>Профиль / Тип</label><select id="c_type"><option>Профнастил ПК-20</option><option>Профнастил С-8</option><option>Профнастил Н-44</option><option>Металлочерепица Монтеррей</option></select></div>
-          <div class="field"><label>Толщина и покрытие (RAL)</label><input id="c_spec" value="0.45 мм, RAL 7024 (графит матовый)"></div>
-          <div class="field"><label>Длина листа (м) и кол-во листов</label><div style="display:flex;gap:8px;"><input id="c_len" type="number" step="0.1" value="2.5" placeholder="Длина, м"><input id="c_qty" type="number" value="10" placeholder="Листов"></div></div>`;
+          <div class="field"><label>Толщина и покрытие (RAL)</label><input id="c_spec" value="0.45 мм, RAL 7024 (графит)"></div>
+          <div class="field"><label>Длина листа (м) и кол-во листов</label><div style="display:flex;gap:8px;"><input id="c_len" type="number" step="0.1" value="2.5"><input id="c_qty" type="number" value="10"></div></div>`;
       } else if (type === "metal") {
         body.innerHTML = `
           <div class="field"><label>Вид проката</label><select id="c_type"><option>Арматура А500С</option><option>Труба профильная</option><option>Уголок равнополочный</option><option>Швеллер / Двутавр</option><option>Лист г/к</option></select></div>
-          <div class="field"><label>Сечение / Диаметр</label><input id="c_spec" placeholder="Например: Ø12 мм или 40х20х2 мм"></div>
+          <div class="field"><label>Сечение / Диаметр</label><input id="c_spec" placeholder="Ø12 мм или 40х20х2 мм"></div>
           <div class="field"><label>Количество и единица</label><div style="display:flex;gap:8px;"><input id="c_qty" type="number" value="60"><select id="c_unit"><option value="м.п.">м.п.</option><option value="т">т</option><option value="шт.">шт.</option></select></div></div>`;
       } else if (type === "concrete") {
         body.innerHTML = `
@@ -660,17 +603,17 @@
       } else if (type === "wood") {
         body.innerHTML = `
           <div class="field"><label>Вид пиломатериала</label><select id="c_type"><option>Доска обрезная</option><option>Брус строительный</option><option>Рейка монтажная</option><option>ОСБ-3 (OSB) плита</option></select></div>
-          <div class="field"><label>Сечение и длина</label><input id="c_spec" placeholder="Например: 50х150х4500 мм (сосна)"></div>
+          <div class="field"><label>Сечение и длина</label><input id="c_spec" placeholder="50х150х4500 мм (сосна)"></div>
           <div class="field"><label>Количество и ед. изм.</label><div style="display:flex;gap:8px;"><input id="c_qty" type="number" step="0.1" value="2"><select id="c_unit"><option value="м³">м³</option><option value="шт.">шт.</option><option value="лист">лист</option></select></div></div>`;
       } else if (type === "doors") {
         body.innerHTML = `
-          <div class="field"><label>Тип изделия</label><select id="c_type"><option>Дверь межкомнатная (комплект)</option><option>Дверь входная металлическая</option><option>Окно ПВХ (энергосберегающее)</option></select></div>
-          <div class="field"><label>Размер (ШхВ), открывание, фурнитура</label><input id="c_spec" placeholder="Например: 900х2000 мм, левая, добор 400 мм, черная фурнитура"></div>
+          <div class="field"><label>Тип изделия</label><select id="c_type"><option>Дверь межкомнатная (комплект)</option><option>Дверь входная металлическая</option><option>Окно ПВХ</option></select></div>
+          <div class="field"><label>Размер, открывание, добор, фурнитура</label><input id="c_spec" placeholder="900х2000 мм, левая, добор 400 мм, черная фурнитура"></div>
           <div class="field"><label>Количество (компл.)</label><input id="c_qty" type="number" value="1"></div>`;
       } else {
         body.innerHTML = `
-          <div class="field"><label>Техника / Услуга</label><select id="c_type"><option>Вывоз строймусора (КамАЗ / ЗИЛ)</option><option>Экскаватор-погрузчик (JCB)</option><option>Автокран 25т</option><option>Манипулятор (доставка/разгрузка)</option></select></div>
-          <div class="field"><label>Условия (смена / ходка / мешки)</label><input id="c_spec" placeholder="Например: 1 ходка с погрузкой грузчиками"></div>
+          <div class="field"><label>Техника / Услуга</label><select id="c_type"><option>Вывоз строймусора (КамАЗ / ЗИЛ)</option><option>Экскаватор-погрузчик (JCB)</option><option>Автокран 25т</option><option>Манипулятор</option></select></div>
+          <div class="field"><label>Условия (смена / ходка)</label><input id="c_spec" placeholder="1 ходка с погрузкой грузчиками"></div>
           <div class="field"><label>Количество (рейсов / часов)</label><input id="c_qty" type="number" value="1"></div>`;
       }
       openModal("configModal");
@@ -691,33 +634,22 @@
       else if (t === "doors") unit = "компл.";
       else if (t === "machinery") unit = "рейс/ч";
       else if (document.getElementById("c_unit")) unit = document.getElementById("c_unit").value;
-
       addToCart(state.currentCategory.name, name, qty, unit);
       closeModal("configModal");
     }
 
     function addToCart(category, name, qty, unit) {
-      const existing = state.cart.find(i => i.name === name && i.unit === unit);
-      if (existing) existing.qty = +(existing.qty + qty).toFixed(2);
+      const idx = state.cart.findIndex(i => i.name === name && i.unit === unit);
+      if (idx > -1) state.cart[idx].qty = +(state.cart[idx].qty + qty).toFixed(2);
       else state.cart.push({ category, name, qty, unit });
-      saveCart();
+      localStorage.setItem("sm_cart", JSON.stringify(state.cart));
+      renderCart();
       showToast("✅ Добавлено в корзину");
     }
 
     function updateCartQty(idx, delta) {
       state.cart[idx].qty = +(state.cart[idx].qty + delta).toFixed(2);
       if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      saveCart();
-    }
-
-    function setCartQtyDirect(idx, val) {
-      const num = parseFloat(val);
-      if (isNaN(num) || num <= 0) state.cart.splice(idx, 1);
-      else state.cart[idx].qty = num;
-      saveCart();
-    }
-
-    function saveCart() {
       localStorage.setItem("sm_cart", JSON.stringify(state.cart));
       renderCart();
     }
@@ -726,38 +658,101 @@
       const badge = document.getElementById("cartBadge");
       badge.style.display = state.cart.length ? "inline-block" : "none";
       badge.textContent = state.cart.length;
-
       const obj = state.objects.find(o => o.id === state.activeObjId);
-      document.getElementById("cartObjTitle").textContent = obj ? `${obj.id} — ${obj.name}` : "Объект не выбран";
+      document.getElementById("cartObjTitle").textContent = obj ? `${obj.id} • ${obj.name}` : "Объект не выбран";
       document.getElementById("cartObjForeman").textContent = obj ? `Прораб: ${obj.foreman}` : "";
 
       const box = document.getElementById("cartItemsContainer");
       const footer = document.getElementById("cartFooter");
       if (!state.cart.length) {
-        box.innerHTML = '<div class="card-box" style="text-align:center;color:var(--muted);padding:28px;">Корзина пуста. Выберите материалы в каталоге.</div>';
+        box.innerHTML = '<div class="card-box" style="text-align:center;color:var(--muted);padding:26px;">Корзина пуста. Выберите материалы в каталоге.</div>';
         footer.style.display = "none";
         return;
       }
       footer.style.display = "block";
-      box.innerHTML = state.cart.map((item, idx) => `
+      box.innerHTML = state.cart.map((item, i) => `
         <div class="item-card">
           <div class="item-info">
             <div class="item-name">${item.name}</div>
-            <div class="item-sub">${item.category} • <b>${item.unit}</b></div>
+            <div class="item-sub">${item.category}</div>
           </div>
           <div class="qty-ctrl">
-            <button class="qty-btn" onclick="updateCartQty(${idx}, -1)">−</button>
-            <input type="number" step="any" class="qty-input" value="${item.qty}" onchange="setCartQtyDirect(${idx}, this.value)">
-            <button class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+            <button class="qty-btn" onclick="updateCartQty(${i}, -1)">−</button>
+            <div style="font-weight:700;font-size:13px;min-width:48px;text-align:center;">${item.qty} ${item.unit}</div>
+            <button class="qty-btn" onclick="updateCartQty(${i}, 1)">+</button>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
+    }
+
+    async function submitOrder() {
+      if (!state.cart.length) return;
+      const obj = state.objects.find(o => o.id === state.activeObjId);
+      if (!obj) { showToast("⚠️ Сначала выберите объект"); return; }
+
+      const btn = document.getElementById("sendOrderBtn");
+      btn.disabled = true; btn.textContent = "⏳ Отправка заявки...";
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      const note = document.getElementById("orderNote").value.trim();
+      const baseNum = Date.now().toString().slice(-4);
+
+      const rows = state.cart.map((item, idx) => ({
+        row_id: `ORD-${baseNum}-${idx + 1}`,
+        date: dateStr,
+        object_id: obj.id,
+        object_address: obj.name,
+        foreman: obj.foreman,
+        category: item.category,
+        product: note ? `${item.name} [${note}]` : item.name,
+        quantity: item.qty,
+        unit: item.unit,
+        status: "Новая",
+        unit_price: 0,
+        total_sum: 0
+      }));
+
+      const payload = { event: "new_order", order_id: `ORD-${baseNum}`, date: dateStr, object: obj, note, rows };
+
+      if (state.webhookUrl) {
+        try {
+          const res = await fetch(state.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Webhook HTTP " + res.status);
+          showToast("🚀 Заявка отправлена в Make.com!");
+        } catch (e) {
+          showToast("⚠️ Ошибка Webhook, сохранено локально");
+        }
+      } else {
+        showToast("✅ Сохранено (укажите Webhook в ⚙️ для автозаписи)");
+      }
+
+      state.orders.unshift({ id: `ORD-${baseNum}`, date: dateStr, objId: obj.id, objName: obj.name, foreman: obj.foreman, note, items: [...state.cart] });
+      localStorage.setItem("sm_orders", JSON.stringify(state.orders));
+      state.cart = [];
+      localStorage.setItem("sm_cart", "[]");
+      document.getElementById("orderNote").value = "";
+      btn.disabled = false; btn.textContent = "🚀 Отправить заявку в снабжение";
+      renderAll();
+      switchTab("orders", document.querySelector('[data-tab="orders"]'));
+    }
+
+    function copyOrderText() {
+      const obj = state.objects.find(o => o.id === state.activeObjId);
+      const note = document.getElementById("orderNote").value.trim();
+      let txt = `🏗️ ЗАЯВКА НА СНАБЖЕНИЕ\nОбъект: ${obj ? obj.id + " — " + obj.name : "Не указан"}\nПрораб: ${obj ? obj.foreman : "—"}\n`;
+      if (note) txt += `Комментарий: ${note}\n`;
+      txt += `\nПозиции:\n` + state.cart.map((i, idx) => `${idx + 1}. ${i.name} — ${i.qty} ${i.unit}`).join("\n");
+      navigator.clipboard.writeText(txt).then(() => showToast("📋 Текст скопирован!"));
     }
 
     async function createNewObject() {
       const name = document.getElementById("newObjName").value.trim();
-      const foreman = document.getElementById("newObjForeman").value.trim() || "Прораб";
-      if (!name) return showToast("⚠️ Укажите адрес объекта");
+      const foreman = document.getElementById("newObjForeman").value.trim();
+      if (!name || !foreman) { showToast("⚠️ Заполните адрес и прораба"); return; }
       const nextNum = String(state.objects.length + 1).padStart(3, "0");
       const newObj = {
         id: "OBJ-" + nextNum,
@@ -783,153 +778,117 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ event: "new_object", object: newObj })
           });
-          showToast("✅ Объект создан и отправлен в таблицу");
+          showToast(`✅ ${newObj.id} создан и отправлен в таблицу`);
           return;
         } catch (e) {}
       }
-      showToast("✅ Объект " + newObj.id + " создан");
+      showToast(`✅ Объект ${newObj.id} создан`);
     }
 
-    function toggleArchiveObject(id) {
-      const obj = state.objects.find(o => o.id === id);
-      if (!obj) return;
-      obj.status = obj.status === "Закрыт" ? "В работе" : "Закрыт";
+    function openObjectDetails(id) {
+      const o = state.objects.find(x => x.id === id);
+      if (!o) return;
+      const objOrders = state.orders.filter(ord => ord.objId === o.id || ord.objName === o.name);
+      const isClosed = o.status === "Закрыт";
+
+      document.getElementById("objectsListView").style.display = "none";
+      const det = document.getElementById("objectDetailView");
+      det.style.display = "block";
+      det.innerHTML = `
+        <button class="pill" style="margin-bottom:10px;" onclick="closeObjectDetails()">← Ко всем объектам</button>
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge-snab">${o.id}</span>
+            <span style="font-size:12px;color:${isClosed ? "#94a3b8" : "var(--green)"};font-weight:700;">● ${o.status}</span>
+          </div>
+          <div style="font-size:17px;font-weight:800;margin-top:8px;">${o.name}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">Прораб: <b style="color:var(--text);">${o.foreman}</b></div>
+          ${o.dateOpen ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">Дата открытия: ${o.dateOpen}</div>` : ""}
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            ${!isClosed ? `<button class="btn-primary" style="flex:2;padding:11px;font-size:13px;" onclick="goShopForObject('${o.id}')">🧱 Закупить на объект</button>` : ""}
+            <button class="btn-sec" style="flex:1;padding:11px;font-size:13px;" onclick="toggleArchiveObject('${o.id}', true)">${isClosed ? "♻️ Вернуть" : "📦 В архив"}</button>
+          </div>
+        </div>
+        <div style="font-size:15px;font-weight:800;margin:12px 0 8px;">Заявки по объекту (${objOrders.length})</div>
+        ${objOrders.length ? objOrders.map(ord => `
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+              <b style="color:var(--primary);">${ord.id}</b><span>${ord.date}</span>
+            </div>
+            ${ord.note ? `<div style="font-size:12px;color:#fb923c;margin-top:4px;">💬 ${ord.note}</div>` : ""}
+            <div style="margin-top:8px;font-size:13px;line-height:1.45;">
+              ${ord.items.map(i => `• ${i.name} — <b>${i.qty} ${i.unit}</b>`).join("<br>")}
+            </div>
+          </div>`).join("") : '<div class="card-box" style="text-align:center;color:var(--muted);">По этому объекту заявок пока не оформлялось</div>'}
+      `;
+    }
+
+    function closeObjectDetails() {
+      document.getElementById("objectDetailView").style.display = "none";
+      document.getElementById("objectsListView").style.display = "block";
+    }
+
+    function goShopForObject(id) {
+      state.activeObjId = id;
+      localStorage.setItem("sm_active_obj", id);
+      closeObjectDetails();
+      renderObjectsSelect();
+      switchTab("catalog", document.querySelector('[data-tab="catalog"]'));
+      showToast("Выбран объект " + id);
+    }
+
+    function toggleArchiveObject(id, stayInDetail) {
+      const o = state.objects.find(x => x.id === id);
+      if (!o) return;
+      o.status = (o.status === "Закрыт") ? "В работе" : "Закрыт";
       localStorage.setItem("sm_objects_cache", JSON.stringify(state.objects));
       renderAll();
-      showToast(obj.status === "Закрыт" ? "📦 Объект перенесён в архив" : "🏗 Объект возвращён в работу");
+      if (stayInDetail) openObjectDetails(id);
+      showToast(o.status === "Закрыт" ? "Объект перенесен в архив" : "Объект возвращен в работу");
     }
 
     function renderObjectsPage() {
       const active = state.objects.filter(o => o.status !== "Закрыт");
       const archived = state.objects.filter(o => o.status === "Закрыт");
       document.getElementById("objectsList").innerHTML = active.length
-        ? active.map(o => `
-          <div class="card-box">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-              <div>
-                <div style="font-size:11px;font-weight:800;color:var(--primary);">${o.id} • ${o.status}</div>
-                <div style="font-size:15px;font-weight:800;margin-top:2px;">${o.name}</div>
-                <div style="font-size:12px;color:var(--muted);margin-top:3px;">Прораб: ${o.foreman}</div>
+        ? active.map(o => {
+            const cnt = state.orders.filter(ord => ord.objId === o.id || ord.objName === o.name).length;
+            return `<div class="card-box obj-card" onclick="openObjectDetails('${o.id}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:800;font-size:14px;">${o.id} • ${o.name}</span>
+                <span style="color:var(--primary);font-size:16px;font-weight:800;">›</span>
               </div>
-              <button class="pill" onclick="toggleArchiveObject('${o.id}')">В архив</button>
-            </div>
-          </div>`).join("")
-        : '<div class="card-box" style="text-align:center;color:var(--muted);">Нет активных объектов</div>';
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">Прораб: ${o.foreman} • Заявок: <b style="color:var(--text);">${cnt}</b></div>
+            </div>`;
+          }).join("")
+        : '<div class="card-box" style="color:var(--muted);text-align:center;">Нет активных объектов</div>';
 
       document.getElementById("archiveList").innerHTML = archived.length
-        ? archived.map(o => `
-          <div class="card-box" style="opacity:0.75;">
+        ? archived.map(o => `<div class="card-box obj-card" onclick="openObjectDetails('${o.id}')">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <div style="font-size:11px;color:var(--muted);">${o.id} • Закрыт</div>
-                <div style="font-size:14px;font-weight:700;">${o.name}</div>
-              </div>
-              <button class="pill" onclick="toggleArchiveObject('${o.id}')">Вернуть</button>
+              <span style="font-weight:700;font-size:14px;">${o.id} • ${o.name}</span>
+              <span style="color:var(--muted);font-size:14px;">›</span>
             </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Прораб: ${o.foreman} • Закрыт</div>
           </div>`).join("")
-        : '<div class="card-box" style="text-align:center;color:var(--muted);">Архив пуст</div>';
+        : '<div class="card-box" style="color:var(--muted);text-align:center;">Архив пуст</div>';
     }
 
     function renderOrdersPage() {
       const box = document.getElementById("ordersList");
       if (!state.orders.length) {
-        box.innerHTML = '<div class="card-box" style="text-align:center;color:var(--muted);">Отправленных заявок пока нет</div>';
+        box.innerHTML = '<div class="card-box" style="color:var(--muted);text-align:center;">Отправленных заявок пока нет</div>';
         return;
       }
       box.innerHTML = state.orders.map(ord => `
         <div class="card-box">
           <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
-            <span><b style="color:#fff;">${ord.order_id}</b> • ${ord.date}</span>
-            <span style="color:var(--green);font-weight:700;">${ord.status}</span>
+            <b style="color:var(--primary);">${ord.id}</b><span>${ord.date}</span>
           </div>
-          <div style="font-size:14px;font-weight:800;margin:4px 0;">${ord.object_id} — ${ord.object_address}</div>
-          <div style="font-size:12px;color:#cbd5e1;">${ord.items.map(i => `• ${i.name} — <b>${i.qty} ${i.unit}</b>`).join("<br>")}</div>
-        </div>
-      `).join("");
-    }
-
-    async function submitOrder() {
-      const obj = state.objects.find(o => o.id === state.activeObjId);
-      if (!obj) return showToast("⚠️ Сначала выберите объект");
-      if (!state.cart.length) return;
-
-      const btn = document.getElementById("sendOrderBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Отправка заявки...";
-
-      const now = new Date();
-      const dateStr = now.toLocaleDateString("ru-RU") + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-      const baseNum = Math.floor(1000 + Math.random() * 9000);
-      const note = document.getElementById("orderNote").value.trim();
-
-      const rowsForSheet = state.cart.map((item, idx) => ({
-        row_id: `ORD-${baseNum}-${idx + 1}`,
-        date: dateStr,
-        object_id: obj.id,
-        object_address: obj.name,
-        foreman: obj.foreman,
-        category: item.category,
-        product: item.name,
-        quantity: item.qty,
-        unit: item.unit,
-        status: "Новая",
-        unit_price: 0,
-        total_sum: 0,
-        note: note
-      }));
-
-      const payload = {
-        event: "new_order",
-        order_id: `ORD-${baseNum}`,
-        date: dateStr,
-        object_id: obj.id,
-        object_address: obj.name,
-        foreman: obj.foreman,
-        note: note,
-        rows: rowsForSheet
-      };
-
-      try {
-        if (state.webhookUrl) {
-          const res = await fetch(state.webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          if (!res.ok) throw new Error("Webhook HTTP " + res.status);
-        }
-
-        state.orders.unshift({
-          order_id: payload.order_id,
-          date: dateStr,
-          object_id: obj.id,
-          object_address: obj.name,
-          status: state.webhookUrl ? "Отправлено в Make" : "Сохранено локально",
-          items: [...state.cart]
-        });
-        localStorage.setItem("sm_orders", JSON.stringify(state.orders));
-        state.cart = [];
-        document.getElementById("orderNote").value = "";
-        saveCart();
-        renderOrdersPage();
-        showToast(state.webhookUrl ? "🚀 Заявка ушла в таблицу!" : "✅ Сохранено (укажите Webhook в ⚙️)");
-        switchTab("orders", document.querySelector('[data-tab="orders"]'));
-      } catch (err) {
-        console.error(err);
-        showToast("❌ Ошибка отправки на Webhook");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🚀 Отправить заявку в снабжение";
-      }
-    }
-
-    function copyOrderText() {
-      const obj = state.objects.find(o => o.id === state.activeObjId);
-      const header = `📦 ЗАЯВКА НА СНАБЖЕНИЕ\n🏗 Объект: ${obj ? obj.id + " — " + obj.name : "Не указан"}\n👷 Прораб: ${obj ? obj.foreman : ""}\n\n`;
-      const lines = state.cart.map((i, idx) => `${idx + 1}. ${i.name} — ${i.qty} ${i.unit}`).join("\n");
-      const note = document.getElementById("orderNote").value.trim();
-      const full = header + lines + (note ? `\n\n💬 Комментарий: ${note}` : "");
-      navigator.clipboard.writeText(full).then(() => showToast("📋 Текст заявки скопирован"));
+          <div style="font-weight:800;font-size:14px;margin:4px 0;">${ord.objId} • ${ord.objName}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Прораб: ${ord.foreman}</div>
+          <div style="font-size:13px;line-height:1.45;">${ord.items.map(i => `• ${i.name} — <b>${i.qty} ${i.unit}</b>`).join("<br>")}</div>
+        </div>`).join("");
     }
 
     function switchTab(tab, el) {
@@ -937,16 +896,17 @@
       document.getElementById("sec-" + tab).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (el) el.classList.add("active");
+      if (tab === "objects") closeObjectDetails();
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     function openSettings() {
-      document.getElementById("diagBox").textContent = state.lastDiag;
       document.getElementById("setWebhookUrl").value = state.webhookUrl;
       document.getElementById("setCatalogUrl").value = state.catalogUrl;
       document.getElementById("setObjectsUrl").value = state.objectsUrl;
+      document.getElementById("diagBox").textContent = state.diag;
       openModal("settingsModal");
     }
 
@@ -958,26 +918,17 @@
       localStorage.setItem("sm_cat_url", state.catalogUrl);
       localStorage.setItem("sm_obj_url", state.objectsUrl);
       closeModal("settingsModal");
-      syncAllData();
+      syncAllData(false);
     }
 
     function forceResetCache() {
       localStorage.removeItem("sm_catalog_cache");
       localStorage.removeItem("sm_objects_cache");
-      localStorage.removeItem("sm_cat_url");
-      localStorage.removeItem("sm_obj_url");
-      state.catalogUrl = DEFAULT_CATALOG_CSV;
-      state.objectsUrl = DEFAULT_OBJECTS_CSV;
+      state.catalog = []; state.objects = [];
       closeModal("settingsModal");
-      syncAllData();
+      syncAllData(false);
     }
 
-    if (window.Telegram && window.Telegram.WebApp) {
-      try {
-        window.Telegram.WebApp.ready();
-        window.Telegram.WebApp.expand();
-      } catch (e) {}
-    }
     renderAll();
     syncAllData(true);
   </script>
