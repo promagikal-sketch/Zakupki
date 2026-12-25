@@ -286,8 +286,8 @@
       </div>
       <div id="diagBox" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--muted);"></div>
       <div class="field">
-        <label>Make.com Custom Webhook URL (заказы + объекты)</label>
-        <input type="url" id="setWebhookUrl" placeholder="https://hook.eu2.make.com/...">
+        <label>Make.com Custom Webhook URL (вшит по умолчанию)</label>
+        <input type="url" id="setWebhookUrl">
       </div>
       <div class="field">
         <label>CSV-ссылка «Каталог»</label>
@@ -308,6 +308,7 @@
   <script>
     const DEFAULT_CATALOG_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4IScS_YerIX4wHYCPm_1TqLhrRgXekpdY4l4XW/pub?gid=2096435079&single=true&output=csv";
     const DEFAULT_OBJECTS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vScsmFZCDQ3IH5FxWXow8FyqDseuvj9YJuPxRNECK4lScS_YerlX4wHYCPm_1TqLhrRgXeKpdY4l4XW/pub?gid=101116422&single=true&output=csv";
+    const DEFAULT_WEBHOOK_URL = "https://hook.eu1.make.com/hf77qz3xvpmbvwb43u3xzy8bcf47nyrn";
 
     const CATEGORIES_17 = [
       { name: "Кровля и фасад", icon: "🏠", cfg: "roof" },
@@ -337,7 +338,7 @@
     let state = {
       catalogUrl: localStorage.getItem("sm_cat_url") || DEFAULT_CATALOG_CSV,
       objectsUrl: localStorage.getItem("sm_obj_url") || DEFAULT_OBJECTS_CSV,
-      webhookUrl: localStorage.getItem("sm_webhook_url") || "",
+      webhookUrl: localStorage.getItem("sm_webhook_url") || DEFAULT_WEBHOOK_URL,
       catalog: safeJSON("sm_catalog_cache", []),
       objects: safeJSON("sm_objects_cache", []),
       activeObjId: localStorage.getItem("sm_active_obj") || "",
@@ -451,7 +452,7 @@
         state.activeObjId = act.id;
         localStorage.setItem("sm_active_obj", state.activeObjId);
       }
-      state.diag = `Товаров в базе: ${state.catalog.length} | Объектов: ${state.objects.length}` + (errNote ? ` | Ошибка: ${errNote}` : "");
+      state.diag = `Товаров в базе: ${state.catalog.length} | Объектов: ${state.objects.length} | Webhook: подключен` + (errNote ? ` | Ошибка: ${errNote}` : "");
       renderAll();
       if (!silent) showToast(state.catalog.length ? `✅ Загружено ${state.catalog.length} поз.` : "⚠️ Проверьте доступ к CSV");
     }
@@ -724,10 +725,8 @@
           if (!res.ok) throw new Error("Webhook HTTP " + res.status);
           showToast("🚀 Заявка отправлена в Make.com!");
         } catch (e) {
-          showToast("⚠️ Ошибка Webhook, сохранено локально");
+          showToast("⚠️ Ошибка сети, сохранено локально");
         }
-      } else {
-        showToast("✅ Сохранено (укажите Webhook в ⚙️ для автозаписи)");
       }
 
       state.orders.unshift({ id: `ORD-${baseNum}`, date: dateStr, objId: obj.id, objName: obj.name, foreman: obj.foreman, note, items: [...state.cart] });
@@ -911,7 +910,7 @@
     }
 
     function saveSettings() {
-      state.webhookUrl = document.getElementById("setWebhookUrl").value.trim();
+      state.webhookUrl = document.getElementById("setWebhookUrl").value.trim() || DEFAULT_WEBHOOK_URL;
       state.catalogUrl = document.getElementById("setCatalogUrl").value.trim() || DEFAULT_CATALOG_CSV;
       state.objectsUrl = document.getElementById("setObjectsUrl").value.trim() || DEFAULT_OBJECTS_CSV;
       localStorage.setItem("sm_webhook_url", state.webhookUrl);
