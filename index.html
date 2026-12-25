@@ -343,11 +343,13 @@
       }
     }
 
+    const cachedCat = safeJSON("sm_catalog_cache", []).filter(i => i && i.id && /^PRD-|^SKU-|^\d+/i.test(String(i.id).trim()));
+
     let state = {
       catalogUrl: localStorage.getItem("sm_cat_url") || DEFAULT_CATALOG_CSV,
       objectsUrl: localStorage.getItem("sm_obj_url") || DEFAULT_OBJECTS_CSV,
       webhookUrl: localStorage.getItem("sm_webhook_url") || "",
-      catalog: safeJSON("sm_catalog_cache", []),
+      catalog: cachedCat,
       objects: safeJSON("sm_objects_cache", []),
       activeObjId: localStorage.getItem("sm_active_obj") || "",
       cart: safeJSON("sm_cart", []),
@@ -401,27 +403,32 @@
       return rows;
     }
 
+    function isValidSheetCSV(txt) {
+      if (!txt || typeof txt !== "string") return false;
+      const head = txt.slice(0, 400).toLowerCase();
+      if (head.includes("<html") || head.includes("<!doctype") || head.includes("function(") || head.includes("window.")) return false;
+      const lines = txt.trim().split(/\r?\n/);
+      return lines.length >= 2 && (lines[0].includes(",") || lines[0].includes(";"));
+    }
+
     async function fetchSheetText(url) {
       const ts = Date.now();
       const sep = url.includes("?") ? "&" : "?";
       const target = url + sep + "_t=" + ts;
       const attempts = [
-        () => fetch(url),
-        () => fetch(target, { cache: "no-store" }),
+        () => fetch(url).then(r => r.ok ? r.text() : ""),
+        () => fetch(target, { cache: "no-store" }).then(r => r.ok ? r.text() : ""),
         () => fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(target))
           .then(r => r.json())
-          .then(d => d.contents || ""),
-        () => fetch("https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target))
-          .then(r => r.text())
+          .then(d => d.contents || "")
       ];
       for (const fn of attempts) {
         try {
-          const res = await fn();
-          const txt = typeof res === "string" ? res : (res && res.ok ? await res.text() : "");
-          if (txt && !txt.trim().startsWith("<!DOCTYPE") && (txt.includes(",") || txt.includes(";"))) return txt;
+          const txt = await fn();
+          if (isValidSheetCSV(txt)) return txt;
         } catch (e) {}
       }
-      throw new Error("Не удалось загрузить CSV (проверьте VPN в браузере)");
+      throw new Error("Не удалось загрузить CSV (проверьте ссылку или сеть)");
     }
 
     async function syncAllData(silent = false) {
@@ -437,17 +444,16 @@
           const sub = (r[2] || "Основное").trim();
           const nameColD = (r[3] || "").trim();
           const unit = (r[4] || "шт.").trim();
-          const finalName = nameColD || (r[2] && r[1] ? r[2] : "");
-          return { id, category: cat, subcat: sub, name: finalName, unit };
+          return { id, category: cat, subcat: sub, name: nameColD, unit };
         }).filter(item => item.name && norm(item.name) !== "наименование товара");
 
         if (parsed.length) {
           state.catalog = parsed;
           localStorage.setItem("sm_catalog_cache", JSON.stringify(parsed));
           const uniqueCats = [...new Set(parsed.map(i => i.category))];
-          diagLog.push("Товаров: " + parsed.length + " | Категории в таблице: " + uniqueCats.join(", "));
+          diagLog.push("Товаров: " + parsed.length + " | Категории: " + uniqueCats.join(", "));
         } else {
-          diagLog.push("Пустой разбор! Пример строки: " + JSON.stringify(rows[1] || rows[0] || []));
+          diagLog.push("0 товаров. Шапка: " + JSON.stringify(rows[0] || []));
         }
       } catch (e) {
         diagLog.push("Ошибка Каталог: " + e.message);
