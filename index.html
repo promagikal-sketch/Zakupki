@@ -310,15 +310,24 @@
       { name: "Спецтехника и вывоз мусора", icon: "🚛", cfg: "machinery" }
     ];
 
+    function safeJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
     let state = {
       catalogUrl: localStorage.getItem("sm_cat_url") || DEFAULT_CATALOG_CSV,
       objectsUrl: localStorage.getItem("sm_obj_url") || DEFAULT_OBJECTS_CSV,
       webhookUrl: localStorage.getItem("sm_webhook_url") || "",
-      catalog: JSON.parse(localStorage.getItem("sm_catalog_cache") || "[]"),
-      objects: JSON.parse(localStorage.getItem("sm_objects_cache") || "[]"),
+      catalog: safeJSON("sm_catalog_cache", []),
+      objects: safeJSON("sm_objects_cache", []),
       activeObjId: localStorage.getItem("sm_active_obj") || "",
-      cart: JSON.parse(localStorage.getItem("sm_cart") || "[]"),
-      orders: JSON.parse(localStorage.getItem("sm_orders") || "[]"),
+      cart: safeJSON("sm_cart", []),
+      orders: safeJSON("sm_orders", []),
       currentCategory: null,
       currentSubcat: "Все",
       cfgContext: null
@@ -326,6 +335,7 @@
 
     function showToast(msg) {
       const t = document.getElementById("toast");
+      if (!t) return;
       t.textContent = msg;
       t.style.display = "block";
       clearTimeout(window._toastTimer);
@@ -333,6 +343,9 @@
     }
 
     function parseCSV(text) {
+      const firstLine = text.split(/?
+/)[0] || "";
+      const delim = (firstLine.split(";").length > firstLine.split(",").length) ? ";" : ",";
       const rows = [];
       let row = [], cur = "", inQuotes = false;
       for (let i = 0; i < text.length; i++) {
@@ -343,7 +356,7 @@
           else cur += ch;
         } else {
           if (ch === '"') inQuotes = true;
-          else if (ch === ",") { row.push(cur.trim()); cur = ""; }
+          else if (ch === delim) { row.push(cur.trim()); cur = ""; }
           else if (ch === "
 " || (ch === "" && next === "
 ")) {
@@ -364,9 +377,11 @@
     async function syncAllData(silent = false) {
       try {
         const ts = Date.now();
+        const catSep = state.catalogUrl.includes("?") ? "&" : "?";
+        const objSep = state.objectsUrl.includes("?") ? "&" : "?";
         const [catRes, objRes] = await Promise.all([
-          fetch(state.catalogUrl + "&_t=" + ts),
-          fetch(state.objectsUrl + "&_t=" + ts)
+          fetch(state.catalogUrl + catSep + "_t=" + ts),
+          fetch(state.objectsUrl + objSep + "_t=" + ts)
         ]);
         if (catRes.ok) {
           const rows = parseCSV(await catRes.text());
@@ -500,8 +515,8 @@
     }
 
     function renderItemCard(item) {
-      const safeName = item.name.replace(/'/g, "\'");
-      const safeCat = item.category.replace(/'/g, "\'");
+      const safeName = item.name.replace(/'/g, "\'").replace(/"/g, "&quot;");
+      const safeCat = item.category.replace(/'/g, "\'").replace(/"/g, "&quot;");
       return `<div class="item-card">
         <div class="item-info">
           <div class="item-name">${item.name}</div>
@@ -853,8 +868,10 @@
     }
 
     if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {}
     }
     renderAll();
     syncAllData(true);
